@@ -1,0 +1,32 @@
+{
+  "bundler": "vite",
+  "projectName": "inhouse-monitoring",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "pnpm",
+  "includeExamples": false,
+  "tailwind": true,
+  "projectPreset": "default",
+  "routerOnly": false,
+  "addOnOptions": {
+    "drizzle": {
+      "database": "postgresql"
+    }
+  },
+  "git": true,
+  "install": true,
+  "intent": true,
+  "version": 1,
+  "framework": "react",
+  "chosenAddOns": [
+    "biome",
+    "vercel",
+    "drizzle",
+    "shadcn",
+    "table",
+    "better-auth",
+    "tanstack-query",
+    "neon",
+    "mcp"
+  ]
+}

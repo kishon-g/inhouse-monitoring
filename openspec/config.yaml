@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Inhouse Monitoring is a modular monolith web application built with TanStack Start, React, Tailwind CSS, shadcn/ui, Drizzle ORM, Neon PostgreSQL, and Better Auth.
+  Authoritative architecture decisions live in:
+  - docs/ADR-001-tech-stack.md (canonical stack, modular monolith, Brevo default email, OpenSpec workflow)
+  - docs/ADR-002-authentication.md (Better Auth, login-only, mandatory 2FA with TOTP + Email OTP; role model extended by ADR-006)
+  - docs/ADR-003-ui-design.md (shadcn/Vercel restraint, cut helper copy, mobile responsive, elevate UX/DX/AX, zero design slop indicators)
+  - docs/ADR-004-internationalization.md (English en, Tamil ta, Sinhala si with per-page/section .json files)
+  - docs/ADR-005-dashboard-layout.md (3-section shell: Top Bar, Sidebar, Content Area; Overview graphs; Magic UI Animated Theme Toggler)
+  - docs/ADR-006-settings-and-user-management.md (/settings layout with shared Top Bar + nested Settings Sidebar, Profile/Security, 3-tier role hierarchy SUPER_ADMIN > ADMIN > USER, Danger Zone self-delete)
+  Use Conventional Commits for all Git commits and keep external integrations (such as email providers) behind plug-and-play interfaces.
+  Every OpenSpec change MUST include a `deviation.md` file in the change directory recording any deviations from the original proposal, design, or ADRs (or explicitly stating "No deviations" if none occurred).
+
+rules:
+  proposal:
+    - Always state what is out of scope.
+    - Reference applicable ADRs (ADR-001, ADR-002, ADR-003, ADR-004, ADR-005, ADR-006).
+  tasks:
+    - Group tasks by layer (database, server, UI, verification).
+
+operations:
+  apply:
+    guidance:
+      - Maintain `deviation.md` inside the active change directory whenever implementation diverges from the proposal, design, or ADRs (capture what changed, why, and any follow-up impact).
+  archive:
+    guidance:
+      - Ensure `deviation.md` exists in the change directory before archiving (explicitly noting "No deviations" if implementation matched the plan exactly).
+      - Summarize the archive outcome before finishing.

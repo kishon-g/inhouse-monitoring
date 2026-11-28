@@ -1,0 +1,65 @@
+{
+	"nav": {
+		"overview": "Overview",
+		"openMenu": "Open navigation",
+		"collapseSidebar": "Collapse sidebar",
+		"expandSidebar": "Expand sidebar"
+	},
+	"topbar": {
+		"help": "Help",
+		"helpDocs": "Documentation",
+		"helpSupport": "Support",
+		"toggleTheme": "Toggle theme",
+		"settings": "Settings",
+		"signedOutToast": "Signed out"
+	},
+	"roles": {
+		"SUPER_ADMIN": "Super Admin",
+		"ADMIN": "Admin",
+		"USER": "User"
+	},
+	"overview": {
+		"title": "Overview",
+		"empty": {
+			"noDataTitle": "No data available",
+			"noDataDescription": "Dashboard metrics will appear here once configured."
+		}
+	},
+	"support": {
+		"title": "Contact Support",
+		"description": "Send a message to the system administrator.",
+		"fields": {
+			"typeLabel": "Type of Support",
+			"typePlaceholder": "Select a support type",
+			"subjectLabel": "Subject",
+			"subjectPlaceholder": "Brief summary of your request",
+			"messageLabel": "Message",
+			"messagePlaceholder": "Describe your request or issue in detail...",
+			"charCount": "{{count}} / {{max}}"
+		},
+		"types": {
+			"feature_request": "Feature Request",
+			"report_bug": "Report a Bug",
+			"technical_support": "Technical Support",
+			"account_access": "Account & Access",
+			"general_inquiry": "General Inquiry",
+			"other": "Other"
+		},
+		"validation": {
+			"typeRequired": "Please select a support type.",
+			"subjectRequired": "Subject must be at least 3 characters.",
+			"subjectTooLong": "Subject must be 150 characters or fewer.",
+			"messageRequired": "Message must be at least 10 characters.",
+			"messageTooLong": "Message must be 1000 characters or fewer."
+		},
+		"actions": {
+			"cancel": "Cancel",
+			"submit": "Submit",
+			"submitting": "Sending..."
+		},
+		"toast": {
+			"success": "Your support request has been sent.",
+			"error": "Unable to send support request. Please try again."
+		}
+	}
+}

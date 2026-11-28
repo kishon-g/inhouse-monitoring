@@ -1,0 +1,615 @@
+{
+	"nav": {
+		"backToDashboard": "Dashboard",
+		"sections": {
+			"account": "Account",
+			"users": "Users",
+			"accessControl": "Access Control",
+			"audit": "Audit",
+			"dangerZone": "Danger Zone"
+		},
+		"items": {
+			"profile": "Profile",
+			"security": "Security",
+			"allUsers": "All Users",
+			"addUser": "Add User",
+			"rolePermissions": "Role Permissions",
+			"auditLogs": "Audit Logs",
+			"deleteAccount": "Deactivate & Delete"
+		}
+	},
+	"profile": {
+		"title": "Profile",
+		"avatar": "Avatar",
+		"uploadAvatar": "Upload photo",
+		"removeAvatar": "Remove",
+		"firstName": "First name",
+		"lastName": "Last name",
+		"saveProfile": "Save",
+		"profileSaved": "Profile updated",
+		"emailHeading": "Change email",
+		"currentEmail": "Current email",
+		"email": "New email",
+		"currentPassword": "Current password",
+		"saveEmail": "Update email",
+		"emailSaved": "Email updated",
+		"cannotBeUndone": "This action cannot be undone.",
+		"emailWarningTitle": "Change email address?",
+		"emailWarningDescription": "Changing your email to {{email}} updates your sign-in address and where 2-step Email OTP codes are sent. We will send a 6-digit verification code to confirm inbox access.",
+		"emailWarningYes": "Yes, continue",
+		"emailWarningNo": "No, cancel",
+		"emailConfirmTitle": "Verify new email",
+		"emailConfirmWarning": "Enter the 6-digit verification code sent to {{email}}.",
+		"emailConfirmPrompt": "6-digit verification code",
+		"emailOtpSentToast": "Verification code sent",
+		"emailConfirmAction": "Update email",
+		"emailConfirmCancel": "Cancel"
+	},
+	"security": {
+		"title": "Security",
+		"passwordHeading": "Password",
+		"currentPassword": "Current password",
+		"newPassword": "New password",
+		"confirmPassword": "Confirm password",
+		"updatePassword": "Update password",
+		"passwordUpdated": "Password updated",
+		"mustChangePasswordBanner": "You must change your temporary password before accessing the rest of the application.",
+		"criteriaHeading": "Password requirements",
+		"criteria": {
+			"minLength": "At least 12 characters",
+			"uppercase": "One uppercase letter (A-Z)",
+			"lowercase": "One lowercase letter (a-z)",
+			"number": "One number (0-9)",
+			"special": "One special character (!@#$...)",
+			"match": "Passwords match"
+		},
+		"twoFactorHeading": "Two-step verification",
+		"statusEnabled": "Enabled",
+		"statusDisabled": "Disabled",
+		"enabledLessThanHour": "Enabled for less than 1 hour",
+		"enabledForHours": "Enabled for {{count}} hours",
+		"enabledForOneHour": "Enabled for 1 hour",
+		"enabledForDays": "Enabled for {{count}} days",
+		"enabledForOneDay": "Enabled for 1 day",
+		"disable2fa": "Disable",
+		"enable2fa": "Enable",
+		"enable2faDialog": {
+			"title": "Enable two-step verification",
+			"passwordDescription": "Enter your current password to set up your authenticator app.",
+			"verifyDescription": "Scan the QR code or enter the setup key in your authenticator app, then enter the 6-digit code.",
+			"backupDescription": "Save these single-use backup codes before finishing.",
+			"done": "Done",
+			"cancel": "Cancel"
+		},
+		"disable2faWarningTitle": "Disable two-step verification?",
+		"disable2faWarning": "This is not recommended. Disabling two-step verification lowers your account security, removes your authenticator configuration and backup codes, and signs out other devices.",
+		"disable2faWarningYes": "Yes, continue",
+		"disable2faWarningNo": "No, cancel",
+		"disable2faTitle": "Confirm disabling two-step verification",
+		"disable2faConfirmDescription": "Enter disable below to turn off two-step verification on your account.",
+		"disable2faPrompt": "Type disable to continue",
+		"disable2faAction": "Disable",
+		"disable2faCancel": "Cancel",
+		"disable2faToast": "Two-step verification disabled",
+		"backupCodesHeading": "Backup codes",
+		"backupCodesRemaining": "{{count}} available",
+		"noBackupCodes": "No backup codes remaining.",
+		"toggleBackupCodesVisibility": "Show backup codes",
+		"copyBackupCodes": "Copy",
+		"backupCodesCopied": "Backup codes copied",
+		"backupCodesRevealed": "Backup codes unlocked",
+		"generateNewCodes": "Generate new codes",
+		"regenerateCodesTitle": "Generate new backup codes?",
+		"regenerateCodesDescription": "Generating new backup codes will immediately invalidate all existing unused backup codes and create 8 new single-use codes.",
+		"regenerateCodesConfirm": "Generate new codes",
+		"regenerateCodesCancel": "Cancel",
+		"backupCodesRegenerated": "New backup codes generated",
+		"backupCodesPasswordDialog": {
+			"title": "Verify your password",
+			"viewDescription": "Enter your current password to view your backup codes.",
+			"copyDescription": "Enter your current password to copy your backup codes.",
+			"confirm": "Continue",
+			"cancel": "Cancel"
+		},
+		"sessionsHeading": "Active sessions",
+		"revokeOthers": "Sign out other devices",
+		"revoke": "Revoke",
+		"currentSession": "Current",
+		"unknownDevice": "Unknown device",
+		"sessionRevoked": "Session revoked",
+		"otherSessionsRevoked": "Other sessions signed out",
+		"noSessions": "No active sessions.",
+		"deviceColumn": "Device",
+		"pastActivityHeading": "Past activity",
+		"loggedInAt": "Logged in",
+		"loggedOutAt": "Logged out",
+		"duration": "Duration",
+		"noPastActivity": "No past activity yet.",
+		"logoutSession": "Log out",
+		"logoutWarningTitle": "Log out session?",
+		"logoutWarningOther": "This will immediately sign out the selected device.",
+		"logoutWarningCurrent": "This is your current session. You will be logged out now.",
+		"logoutConfirmTitle": "Confirm log out",
+		"logoutConfirmOther": "Click Log out to end this session.",
+		"logoutConfirmCurrent": "Click Log out to end your current session and return to sign in.",
+		"logoutYesContinue": "Yes, continue",
+		"logoutNoCancel": "No, cancel",
+		"logoutCancel": "Cancel"
+	},
+	"users": {
+		"title": "All Users",
+		"addTitle": "Add User",
+		"editTitle": "Edit User",
+		"addButton": "Add user",
+		"empty": "No users yet.",
+		"columns": {
+			"name": "Name",
+			"email": "Email",
+			"role": "Role",
+			"status": "Status",
+			"twoFactor": "2FA",
+			"actions": "Actions"
+		},
+		"status": {
+			"ACTIVE": "Active",
+			"SUSPENDED": "Suspended",
+			"INACTIVE": "Inactive"
+		},
+		"actions": {
+			"edit": "Edit user",
+			"suspend": "Suspend",
+			"reactivate": "Reactivate",
+			"reset2fa": "Reset 2FA",
+			"resetPassword": "Reset password",
+			"viewAuditLogs": "View audit logs",
+			"delete": "Delete",
+			"copyUser": "Copy user"
+		},
+		"form": {
+			"firstName": "First name",
+			"lastName": "Last name",
+			"email": "Email",
+			"confirmEmail": "Confirm email",
+			"emailInviteHint": "An invite link and temporary credentials will be sent to this email.",
+			"role": "Role",
+			"initialPassword": "Temporary password",
+			"submit": "Invite user",
+			"saveChanges": "Save changes",
+			"roleLockedHint": "Only Super Admins can change user roles.",
+			"sessionRevokeNotice": "Changing a user's role or email will sign them out of all active sessions immediately."
+		},
+		"toasts": {
+			"created": "User created",
+			"invited": "Invitation email sent",
+			"inviteEmailFailed": "User created, but failed to send invitation email",
+			"updated": "User updated",
+			"suspended": "User suspended",
+			"reactivated": "User reactivated",
+			"twoFactorReset": "Two-factor reset",
+			"passwordResetLinkSent": "Password reset link sent",
+			"deleted": "User deleted",
+			"credentialsCopied": "User details copied",
+			"urlAndEmailCopied": "Login URL and email copied (temporary password is only available in the session it was created)"
+		},
+		"createdDialog": {
+			"title": "User created",
+			"urlLabel": "Application URL",
+			"emailLabel": "Email",
+			"passwordLabel": "Temporary password",
+			"copyUser": "Copy user",
+			"copied": "Copied",
+			"copiedToast": "User details copied",
+			"done": "Done"
+		},
+		"confirm": {
+			"yesContinue": "Yes, continue",
+			"noCancel": "No, cancel",
+			"cancel": "Cancel",
+			"suspend": {
+				"warningTitle": "Suspend user?",
+				"warningDescription": "Suspending {{email}} will immediately sign them out of all devices and block them from signing in until reactivated.",
+				"confirmTitle": "Confirm suspension",
+				"confirmDescription": "Click Suspend to disable access for {{email}}.",
+				"action": "Suspend"
+			},
+			"reactivate": {
+				"warningTitle": "Reactivate user?",
+				"warningDescription": "Reactivating {{email}} will restore their ability to sign in to the application.",
+				"confirmTitle": "Confirm reactivation",
+				"confirmDescription": "Click Reactivate to restore access for {{email}}.",
+				"action": "Reactivate"
+			},
+			"reset2fa": {
+				"warningTitle": "Reset two-step verification?",
+				"warningDescription": "Resetting 2FA for {{email}} will clear their authenticator configuration and backup codes, sign out active sessions, and require them to set up 2FA again on next sign-in.",
+				"confirmTitle": "Confirm 2FA reset",
+				"confirmDescription": "Click Reset 2FA to clear two-step verification for {{email}}.",
+				"action": "Reset 2FA"
+			},
+			"resetPassword": {
+				"warningTitle": "Send password reset link?",
+				"warningDescription": "This will email a single-use password reset link to {{email}} valid for 24 hours and invalidate any earlier unused reset links.",
+				"confirmTitle": "Confirm password reset email",
+				"confirmDescription": "Click Send reset link to email a 24-hour password reset link to {{email}}.",
+				"action": "Send reset link"
+			},
+			"delete": {
+				"warningTitle": "Delete user?",
+				"warningDescription": "Deleting {{email}} will permanently remove their account, active sessions, and credentials.",
+				"confirmTitle": "Confirm user deletion",
+				"confirmDescription": "Enter delete below to permanently delete {{email}}.",
+				"prompt": "Type delete to continue",
+				"action": "Delete"
+			}
+		}
+	},
+	"validation": {
+		"firstNameRequired": "First name is required",
+		"lastNameRequired": "Last name is required",
+		"invalidEmail": "Enter a valid email address",
+		"confirmEmailRequired": "Confirm the email address",
+		"emailMismatch": "Emails do not match",
+		"currentPasswordRequired": "Enter your current password",
+		"passwordMinLength": "Password must be at least 12 characters",
+		"confirmPasswordRequired": "Confirm your new password",
+		"passwordMismatch": "Passwords do not match",
+		"firstNameMin": "First name must be at least 2 characters",
+		"firstNameMax": "First name must be at most 50 characters",
+		"lastNameMin": "Last name must be at least 2 characters",
+		"lastNameMax": "Last name must be at most 50 characters",
+		"nameInvalidChars": "Use letters, spaces, hyphens, or apostrophes only",
+		"emailMax": "Email must be at most 254 characters",
+		"passwordMax": "Password must be at most 128 characters"
+	},
+	"errors": {
+		"invalidPassword": "Invalid current password.",
+		"emailInUse": "Email is already in use.",
+		"invalidAvatarType": "Use a JPG, PNG, or WebP image.",
+		"avatarTooLarge": "Image must be 2 MB or smaller.",
+		"forbiddenRole": "You do not have permission for that role.",
+		"lastSuperAdmin": "Cannot delete the only active Super Admin.",
+		"confirmationMismatch": "Email does not match your account.",
+		"sameEmail": "New email must be different from your current email.",
+		"emailDeliveryFailed": "Could not send verification email. Check email provider configuration.",
+		"invalidOtp": "Invalid verification code.",
+		"otpExpired": "Verification code expired. Request a new code.",
+		"tooManyAttempts": "Too many failed attempts. Request a new code.",
+		"generic": "Action failed. Please try again.",
+		"lastSuperAdminDeactivate": "Cannot deactivate the only active Super Admin."
+	},
+	"dangerZone": {
+		"title": "Danger Zone",
+		"confirmEmail": "Confirm email",
+		"currentPassword": "Current password",
+		"yesContinue": "Yes, continue",
+		"noCancel": "No, cancel",
+		"cancel": "Cancel",
+		"deactivate": {
+			"heading": "Deactivate",
+			"warning": "Deactivating your account immediately signs you out of all devices and blocks sign-in access. Your account data is kept, and only an administrator can reactivate your account.",
+			"button": "Deactivate account",
+			"warningTitle": "Deactivate your account?",
+			"warningDescription": "You will be signed out of all devices immediately and will not be able to sign back in until an administrator reactivates your account.",
+			"confirmTitle": "Confirm account deactivation",
+			"confirmDescription": "Enter deactivate below to suspend your account.",
+			"prompt": "Type deactivate to continue",
+			"action": "Deactivate",
+			"toast": "Account deactivated"
+		},
+		"permanentDelete": {
+			"heading": "Permanent Delete",
+			"warning": "Permanently deleting your account immediately erases your profile, credentials, two-step verification configuration, and all sessions. This action is irreversible and cannot be undone.",
+			"button": "Delete permanently",
+			"warningTitle": "Permanently delete your account?",
+			"warningDescription": "Your account, credentials, two-step verification setup, and all active sessions will be permanently erased.",
+			"confirmTitle": "Confirm permanent deletion",
+			"confirmDescription": "Enter delete below to permanently delete your account.",
+			"prompt": "Type delete to continue",
+			"action": "Delete permanently",
+			"toast": "Account deleted"
+		},
+		"passwordDialog": {
+			"title": "Verify your password",
+			"description": "Enter your current password to continue.",
+			"confirm": "Continue"
+		}
+	},
+	"accessControl": {
+		"title": "Role-Based Access Control",
+		"searchPlaceholder": "Search features...",
+		"resetDefaults": "Reset to defaults",
+		"noMatches": "No features match your search.",
+		"columns": {
+			"feature": "Feature",
+			"superAdmin": "Super Admin",
+			"admin": "Admin",
+			"user": "User"
+		},
+		"groups": {
+			"dashboard": "Dashboard & Analytics",
+			"beneficiaries": "Beneficiaries",
+			"users": "User Management",
+			"account": "Account & Security",
+			"accessControl": "Access Control",
+			"audit": "Audit Logs"
+		},
+		"locks": {
+			"lockedOn": "Locked on by system governance",
+			"lockedOff": "Locked off by system governance",
+			"allLocked": "All features in this section are locked"
+		},
+		"toggleAllLabel": "All features",
+		"toggleAllDescription": "Turn all configurable features in this section on or off for a role.",
+		"toggleAllAriaLabel": "Toggle all {{group}} features for {{role}}",
+		"parentDisabled": "Requires {{parent}}",
+		"toggleAriaLabel": "Toggle {{feature}} for {{role}}",
+		"resetDialog": {
+			"warningTitle": "Reset role permissions?",
+			"warningDescription": "This will restore default permissions for all roles across every feature. Custom toggles will be overwritten.",
+			"warningYes": "Yes, continue",
+			"warningNo": "No, cancel",
+			"confirmTitle": "Confirm permission reset",
+			"confirmDescription": "Enter reset below to restore default role permissions.",
+			"prompt": "Type reset to continue",
+			"action": "Reset defaults",
+			"cancel": "Cancel"
+		},
+		"toggleDialog": {
+			"warningYes": "Yes, continue",
+			"warningNo": "No, cancel",
+			"cancel": "Cancel",
+			"allow": {
+				"warningTitle": "Allow permission?",
+				"warningFeatureDescription": "This will allow {{role}} accounts to access {{feature}}.",
+				"warningGroupDescription": "This will allow {{role}} accounts to access all configurable features in {{group}}.",
+				"confirmTitle": "Confirm allowing permission",
+				"confirmFeatureDescription": "Enter allow below to enable {{feature}} for {{role}}.",
+				"confirmGroupDescription": "Enter allow below to enable all configurable features in {{group}} for {{role}}.",
+				"prompt": "Type allow to continue",
+				"action": "Allow"
+			},
+			"disallow": {
+				"warningTitle": "Disallow permission?",
+				"warningFeatureDescription": "This will immediately block {{role}} accounts from accessing {{feature}}.",
+				"warningGroupDescription": "This will immediately block {{role}} accounts from accessing all configurable features in {{group}}.",
+				"confirmTitle": "Confirm disallowing permission",
+				"confirmFeatureDescription": "Enter disallow below to disable {{feature}} for {{role}}.",
+				"confirmGroupDescription": "Enter disallow below to disable all configurable features in {{group}} for {{role}}.",
+				"prompt": "Type disallow to continue",
+				"action": "Disallow"
+			}
+		},
+		"toasts": {
+			"updated": "Permission updated",
+			"updateFailed": "Failed to update permission",
+			"resetSuccess": "Permissions restored to defaults",
+			"resetFailed": "Failed to reset permissions"
+		},
+		"accessDenied": {
+			"title": "Access restricted",
+			"description": "Your role does not have permission to access this feature.",
+			"backToDashboard": "Back to Dashboard",
+			"backToProfile": "Back to Profile"
+		},
+		"features": {
+			"dashboard_overview_view": {
+				"title": "Dashboard overview",
+				"description": "View the main dashboard summary metrics and global filters."
+			},
+			"dashboard_charts_allocations_by_year": {
+				"title": "Allocations by year chart",
+				"description": "View annual and cumulative housing allocations over time."
+			},
+			"dashboard_charts_geographic_distribution": {
+				"title": "Geographic distribution chart",
+				"description": "View beneficiary distribution across provinces and top districts."
+			},
+			"dashboard_charts_top_housing_schemes": {
+				"title": "Top housing schemes chart",
+				"description": "View top housing schemes and drill down to beneficiaries."
+			},
+			"dashboard_charts_documentation_readiness": {
+				"title": "Documentation readiness chart",
+				"description": "View proof letter and house image completeness breakdown."
+			},
+			"dashboard_charts_household_demographics": {
+				"title": "Household demographics chart",
+				"description": "View beneficiary age group and household size distributions."
+			},
+			"dashboard_charts_registration_activity": {
+				"title": "Registration activity chart",
+				"description": "View 12-month beneficiary registration velocity."
+			},
+			"beneficiaries_list_view": {
+				"title": "View beneficiaries table",
+				"description": "Browse, search, sort, and filter all registered beneficiaries."
+			},
+			"beneficiaries_details_view": {
+				"title": "View beneficiary details",
+				"description": "Open full decrypted beneficiary profiles and family member records."
+			},
+			"beneficiaries_attachments_view": {
+				"title": "View beneficiary attachments",
+				"description": "Preview and download house images and proof letters."
+			},
+			"beneficiaries_create": {
+				"title": "Create beneficiary",
+				"description": "Access the registration wizard and add new beneficiaries."
+			},
+			"beneficiaries_edit": {
+				"title": "Edit beneficiary",
+				"description": "Modify existing beneficiary records, family members, and attachments."
+			},
+			"beneficiaries_delete": {
+				"title": "Delete beneficiary",
+				"description": "Permanently delete individual beneficiary records."
+			},
+			"beneficiaries_bulk_delete": {
+				"title": "Bulk delete beneficiaries",
+				"description": "Select and delete multiple beneficiaries at once."
+			},
+			"beneficiaries_trash_view": {
+				"title": "View Trash & restore beneficiaries",
+				"description": "Access the 30-day Trash recycle bin and restore soft-deleted beneficiaries."
+			},
+			"beneficiaries_permanent_delete": {
+				"title": "Permanently delete beneficiaries",
+				"description": "Bypass Trash or erase beneficiaries and attachments permanently."
+			},
+			"beneficiaries_export": {
+				"title": "Export beneficiaries (PDF & Excel)",
+				"description": "Export selected beneficiary records or individual dossiers as PDF or Excel (.xlsx) files."
+			},
+			"users_list_view": {
+				"title": "View users",
+				"description": "Access the All Users directory within role hierarchy scope."
+			},
+			"users_create": {
+				"title": "Create users",
+				"description": "Provision new user accounts within role hierarchy scope."
+			},
+			"users_edit": {
+				"title": "Edit user details & roles",
+				"description": "Update managed users' name, email, and (Super Admin only) role assignments."
+			},
+			"users_credentials_copy": {
+				"title": "Copy inactive credentials",
+				"description": "Copy temporary sign-in credentials for inactive managed users."
+			},
+			"users_status_manage": {
+				"title": "Suspend and reactivate users",
+				"description": "Suspend or reactivate managed user accounts."
+			},
+			"users_two_factor_reset": {
+				"title": "Reset user 2FA",
+				"description": "Reset two-step verification for managed user accounts."
+			},
+			"users_password_reset": {
+				"title": "Send password reset link",
+				"description": "Email a 24-hour single-use password reset link to managed user accounts."
+			},
+			"users_delete": {
+				"title": "Delete users",
+				"description": "Permanently delete managed user accounts."
+			},
+			"settings_profile_edit": {
+				"title": "Edit own profile",
+				"description": "Update own first name, last name, and avatar photo."
+			},
+			"settings_email_change": {
+				"title": "Change own email",
+				"description": "Change sign-in email address via OTP verification."
+			},
+			"settings_security_password_change": {
+				"title": "Change own password",
+				"description": "Voluntarily update account password from Security settings."
+			},
+			"settings_security_two_factor_disable": {
+				"title": "Disable own 2FA",
+				"description": "Turn off two-step verification on own account."
+			},
+			"settings_security_sessions_manage": {
+				"title": "Manage own sessions",
+				"description": "View active sessions, past activity, and revoke devices."
+			},
+			"settings_danger_zone_deactivate": {
+				"title": "Self-deactivate account",
+				"description": "Deactivate own account from Danger Zone settings."
+			},
+			"settings_danger_zone_delete": {
+				"title": "Self-delete account",
+				"description": "Permanently delete own account from Danger Zone settings."
+			},
+			"settings_access_control_manage": {
+				"title": "Manage role permissions",
+				"description": "Access this dashboard and configure RBAC toggles across all roles."
+			},
+			"settings_audit_logs_view": {
+				"title": "View audit logs",
+				"description": "Inspect activity and page-view audit trails (Super Admin views all users; Admin views own logs)."
+			},
+			"settings_audit_logs_export": {
+				"title": "Export audit logs",
+				"description": "Export filtered audit logs as PDF or Excel (.xlsx) files."
+			}
+		}
+	},
+	"auditLogs": {
+		"title": "Audit Logs",
+		"ownScopeNotice": "Showing your own activity logs.",
+		"searchPlaceholder": "Search action, resource, email, IP...",
+		"allUsers": "All users",
+		"userFilterLabel": "User",
+		"categoryLabel": "Category",
+		"fromDate": "From",
+		"toDate": "To",
+		"clearFilters": "Clear",
+		"filters": {
+			"button": "Filters",
+			"title": "Filters",
+			"actionLabel": "Action",
+			"allActions": "All actions",
+			"pageLabel": "Page",
+			"allPages": "All pages",
+			"ipLabel": "IP Address",
+			"allIps": "All IP addresses",
+			"deviceLabel": "Device",
+			"allDevices": "All devices",
+			"dateRange": "Date range",
+			"pickDate": "Pick a date",
+			"invalidDateRange": "To date cannot be earlier than from date.",
+			"apply": "Apply",
+			"cancel": "Cancel"
+		},
+		"categories": {
+			"all": "All Activity",
+			"actions_only": "Actions Only",
+			"page_views": "Page Views",
+			"auth_security": "Auth & Security",
+			"beneficiaries": "Beneficiaries",
+			"users_rbac": "Users & Access"
+		},
+		"columns": {
+			"timestamp": "Timestamp",
+			"actor": "Actor",
+			"action": "Action",
+			"resource": "Target / Path",
+			"ipDevice": "IP & Device"
+		},
+		"deletedUser": "Deleted user",
+		"systemActor": "System",
+		"emptyTitle": "No audit logs found",
+		"emptyDescription": "No matching activity records were found for the current filters.",
+		"pagination": {
+			"rowsPerPage": "Rows",
+			"pageOf": "Page {{page}} of {{totalPages}}",
+			"totalRecords": "{{total}} events",
+			"previous": "Previous",
+			"next": "Next"
+		},
+		"detail": {
+			"title": "Audit Event Details",
+			"timestamp": "Timestamp",
+			"actor": "Actor",
+			"role": "Role",
+			"action": "Action",
+			"resource": "Resource",
+			"resourceId": "Target ID / Path",
+			"ipAddress": "IP Address",
+			"device": "Device",
+			"userAgent": "User Agent",
+			"metadata": "Metadata",
+			"noMetadata": "No additional metadata.",
+			"openBeneficiary": "Open beneficiary"
+		},
+		"export": {
+			"button": "Export",
+			"pdf": "Export PDF",
+			"excel": "Export Excel",
+			"generating": "Generating export...",
+			"successToast": "Audit logs exported",
+			"errorToast": "Failed to export audit logs",
+			"emptyToast": "No audit logs to export"
+		}
+	}
+}

@@ -1,0 +1,65 @@
+{
+	"nav": {
+		"overview": "සාරාංශය",
+		"openMenu": "මෙනුව විවෘත කරන්න",
+		"collapseSidebar": "පැති තීරුව හකුළන්න",
+		"expandSidebar": "පැති තීරුව පුළුල් කරන්න"
+	},
+	"topbar": {
+		"help": "උදව්",
+		"helpDocs": "ලේඛන",
+		"helpSupport": "සහාය",
+		"toggleTheme": "තේමාව මාරු කරන්න",
+		"settings": "සැකසුම්",
+		"signedOutToast": "පිටවී ඇත"
+	},
+	"roles": {
+		"SUPER_ADMIN": "සුපිරි පරිපාලක",
+		"ADMIN": "පරිපාලක",
+		"USER": "පරිශීලක"
+	},
+	"overview": {
+		"title": "සාරාංශය",
+		"empty": {
+			"noDataTitle": "දත්ත නොමැත",
+			"noDataDescription": "වින්‍යාස කළ පසු උපකරණ පුවරු දත්ත මෙහි දිස්වනු ඇත."
+		}
+	},
+	"support": {
+		"title": "සහාය අමතන්න",
+		"description": "පද්ධති පරිපාලක වෙත පණිවිඩයක් යවන්න.",
+		"fields": {
+			"typeLabel": "සහාය වර්ගය",
+			"typePlaceholder": "සහාය වර්ගයක් තෝරන්න",
+			"subjectLabel": "මාතෘකාව",
+			"subjectPlaceholder": "ඔබේ ඉල්ලීමේ කෙටි සාරාංශය",
+			"messageLabel": "පණිවිඩය",
+			"messagePlaceholder": "ඔබේ ඉල්ලීම හෝ ගැටලුව විස්තරාත්මකව සඳහන් කරන්න...",
+			"charCount": "{{count}} / {{max}}"
+		},
+		"types": {
+			"feature_request": "නව විශේෂාංග ඉල්ලීම",
+			"report_bug": "දෝෂයක් වාර්තා කරන්න",
+			"technical_support": "තාක්ෂණික සහාය",
+			"account_access": "ගිණුම සහ ප්‍රවේශය",
+			"general_inquiry": "සාමාන්‍ය විමසීම",
+			"other": "වෙනත්"
+		},
+		"validation": {
+			"typeRequired": "කරුණාකර සහාය වර්ගයක් තෝරන්න.",
+			"subjectRequired": "මාතෘකාව අවම වශයෙන් අකුරු 3ක් විය යුතුය.",
+			"subjectTooLong": "මාතෘකාව අකුරු 150කට වඩා නොඉක්මවිය යුතුය.",
+			"messageRequired": "පණිවිඩය අවම වශයෙන් අකුරු 10ක් විය යුතුය.",
+			"messageTooLong": "පණිවිඩය අකුරු 1000කට වඩා නොඉක්මවිය යුතුය."
+		},
+		"actions": {
+			"cancel": "අවලංගු කරන්න",
+			"submit": "යවන්න",
+			"submitting": "යවමින්..."
+		},
+		"toast": {
+			"success": "ඔබේ සහාය ඉල්ලීම සාර්ථකව යවන ලදී.",
+			"error": "සහාය ඉල්ලීම යැවීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න."
+		}
+	}
+}

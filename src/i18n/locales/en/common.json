@@ -1,0 +1,20 @@
+{
+	"brand": "Inhouse Monitoring",
+	"language": {
+		"label": "Language"
+	},
+	"actions": {
+		"continue": "Continue",
+		"signOut": "Sign out",
+		"copied": "Copied",
+		"copyFailed": "Copy failed"
+	},
+	"errors": {
+		"boundary": {
+			"title": "Something went wrong",
+			"description": "An unexpected error occurred. Our team has been notified and is looking into it.",
+			"tryAgain": "Try again",
+			"reload": "Reload page"
+		}
+	}
+}

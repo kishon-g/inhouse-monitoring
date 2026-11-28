@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+import { execFileSync, spawnSync } from "node:child_process";
+
+function getCurrentBranch() {
+	try {
+		return execFileSync("git", ["symbolic-ref", "--short", "HEAD"], {
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "ignore"],
+		}).trim();
+	} catch {
+		return "";
+	}
+}
+
+const branch = getCurrentBranch();
+if (branch === "main" || branch === "develop") {
+	console.error("");
+	console.error(
+		`[ADR-018] Direct commits to '${branch}' are locked and not allowed.`,
+	);
+	console.error(
+		"  Create a feature branch from 'develop' (e.g. git checkout -b feat/<name>)",
+	);
+	console.error(
+		"  or a release branch from 'main' (e.g. git checkout -b release/vX.X.X).",
+	);
+	console.error("");
+	process.exit(1);
+}
+
+const pnpmCmd = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+
+function runCheck(label, args) {
+	console.log(`[pre-commit] Running ${label}...`);
+	const res = spawnSync(pnpmCmd, args, {
+		stdio: "inherit",
+		shell: process.platform === "win32",
+	});
+	if (res.status !== 0) {
+		console.error("");
+		console.error(
+			`[ADR-018] Commit aborted: '${label}' failed. Fix the errors and try again.`,
+		);
+		console.error("");
+		process.exit(res.status ?? 1);
+	}
+}
+
+runCheck("Biome check (pnpm check)", ["check"]);
+runCheck("TypeScript typecheck (pnpm exec tsc --noEmit)", [
+	"exec",
+	"tsc",
+	"--noEmit",
+]);
+
+console.log("[pre-commit] All checks passed.");

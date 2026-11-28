@@ -1,0 +1,22 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+
+const stdin = fs.readFileSync(0, "utf8");
+for (const line of stdin.split(/\r?\n/)) {
+	const trimmed = line.trim();
+	if (!trimmed) continue;
+	const parts = trimmed.split(/\s+/);
+	const remoteRef = parts[2];
+	if (remoteRef === "refs/heads/main" || remoteRef === "refs/heads/develop") {
+		const protectedBranch = remoteRef.replace("refs/heads/", "");
+		console.error("");
+		console.error(
+			`[ADR-018] Direct pushes to '${protectedBranch}' are locked and not allowed.`,
+		);
+		console.error(
+			"  Push a feature/release branch and open a Pull Request instead.",
+		);
+		console.error("");
+		process.exit(1);
+	}
+}
