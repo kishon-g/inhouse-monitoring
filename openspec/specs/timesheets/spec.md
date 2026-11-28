@@ -1,0 +1,32 @@
+# timesheets Specification
+
+## Purpose
+TBD - created by archiving change org-employee-timesheet-model. Update Purpose after archive.
+
+## Requirements
+
+### Requirement: Period-Based Timesheet and Required Daily Entry Fields
+Employees (including `ADMIN` accounts linked to an `employee` profile) SHALL create period-based `timesheet` records (`period_start`, `period_end`, `status`, `total_minutes`, soft-delete fields) containing `timesheet_entry` rows where all 6 fields (`work_date`, `from_time`, `to_time`, `project_id`, `work_type`, `description`) are required and `duration_minutes` is derived server-side from `to_time - from_time`.
+
+#### Scenario: Employee logs valid daily timesheet entries
+- **WHEN** an authenticated employee adds a `timesheet_entry` with `work_date` inside `[period_start, period_end]`, `to_time > from_time`, an assigned same-organization `project_id`, a valid `work_type`, and a non-empty `description`
+- **THEN** the server computes `duration_minutes`, stores the entry scoped to `session.user.organizationId`, and updates `timesheet.total_minutes` transactionally
+
+#### Scenario: Invalid time range, overlap, or missing required field is rejected
+- **WHEN** an employee submits an entry with `to_time <= from_time`, overlapping time intervals on the same `work_date`, a `project_id` outside their organization, or any missing required field
+- **THEN** the server rejects the mutation with a descriptive validation error and leaves the timesheet unchanged
+
+### Requirement: Timesheet Submission and Hierarchy-Aware Approval Workflow
+Timesheets SHALL follow the state machine `DRAFT` → `SUBMITTED` → `APPROVED` | `REJECTED` (with `REJECTED` editable and resubmittable by the employee and `APPROVED` immutable to the employee). Review requires a same-organization reporting manager, a higher-ranked `employee_role` with `can_approve_timesheets = true`, an organization `ADMIN`, or a `SUPER_ADMIN`, and self-approval SHALL be blocked for non-`SUPER_ADMIN` callers.
+
+#### Scenario: Employee submits a draft timesheet and manager approves it
+- **WHEN** an employee submits a `DRAFT` timesheet containing at least one entry, and their reporting manager (or org `ADMIN`) approves it
+- **THEN** the status transitions `DRAFT` → `SUBMITTED` → `APPROVED`, `reviewed_by_user_id` and `reviewed_at` are recorded, `timesheet.submitted` and `timesheet.approved` are written to `audit_log`, and further edits by the employee are blocked
+
+#### Scenario: Employee attempts to self-approve or edit an approved timesheet
+- **WHEN** an employee attempts to approve their own `SUBMITTED` timesheet or modify entries on an `APPROVED` timesheet
+- **THEN** the server rejects the request with `403 Forbidden`
+
+#### Scenario: Reviewer rejects a timesheet with a reason
+- **WHEN** an authorized reviewer rejects a `SUBMITTED` timesheet with a non-empty `rejection_reason`
+- **THEN** the status transitions to `REJECTED`, the reason is stored, `timesheet.rejected` is logged in `audit_log`, and the owning employee can edit entries and resubmit
