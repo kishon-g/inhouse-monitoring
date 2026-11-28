@@ -1,4 +1,4 @@
-import { CirclePile } from "lucide-react";
+import { SquareActivity } from "lucide-react";
 import { useTranslations } from "#/i18n";
 import { cn } from "#/lib/utils";
 
@@ -39,7 +39,7 @@ export function Logo({
 				className={cn("flex items-center", className)}
 				style={{ gap: `${gap}px` }}
 			>
-				<CirclePile
+				<SquareActivity
 					className={cn("shrink-0", iconClassName)}
 					style={{ width: `${size}px`, height: `${size}px` }}
 					aria-hidden="true"
@@ -58,7 +58,7 @@ export function Logo({
 
 	return (
 		<div className={cn("flex items-center", styles.container, className)}>
-			<CirclePile
+			<SquareActivity
 				className={cn("shrink-0", styles.icon, iconClassName)}
 				aria-hidden="true"
 			/>

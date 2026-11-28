@@ -1,0 +1,54 @@
+{
+	"title": "Employees",
+	"addEmployee": "Add Employee",
+	"rolesTitle": "Employee Roles",
+	"addRole": "Add Role",
+	"empty": "No employees found.",
+	"sections": {
+		"identity": "Identity & Account",
+		"contact": "Contact & Emergency",
+		"employment": "Employment & Role",
+		"documents": "Documents"
+	},
+	"fields": {
+		"employeeCode": "Employee Code",
+		"firstName": "First Name",
+		"lastName": "Last Name",
+		"workEmail": "Work Email",
+		"personalEmail": "Personal Email",
+		"dateOfBirth": "Date of Birth",
+		"gender": "Gender",
+		"nationalId": "National ID",
+		"primaryPhone": "Primary Phone",
+		"secondaryPhone": "Secondary Phone",
+		"addressStreet1": "Street Address 1",
+		"addressCity": "City",
+		"addressCountry": "Country",
+		"emergencyContactName": "Emergency Contact Name",
+		"emergencyContactPhone": "Emergency Contact Phone",
+		"employeeRole": "Employee Role",
+		"manager": "Reporting Manager",
+		"department": "Department",
+		"jobTitle": "Job Title",
+		"employmentType": "Employment Type",
+		"workMode": "Work Mode",
+		"employmentStatus": "Status",
+		"hireDate": "Hire Date",
+		"weeklyHoursTarget": "Weekly Hours Target",
+		"roleName": "Role Name",
+		"hierarchyLevel": "Hierarchy Level",
+		"parentRole": "Parent Role",
+		"canApproveTimesheets": "Can approve timesheets"
+	},
+	"actions": {
+		"next": "Next",
+		"submit": "Save Employee",
+		"cancel": "Cancel",
+		"createRole": "Create Role"
+	},
+	"toast": {
+		"created": "Employee saved",
+		"roleCreated": "Employee role created",
+		"error": "Failed to save employee"
+	}
+}

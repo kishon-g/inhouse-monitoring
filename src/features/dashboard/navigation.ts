@@ -1,4 +1,10 @@
-import { LayoutDashboard, type LucideIcon } from "lucide-react";
+import {
+	Building2,
+	Clock,
+	LayoutDashboard,
+	type LucideIcon,
+	Users,
+} from "lucide-react";
 import type { UserRole } from "#/db/schema";
 import type {
 	FeatureKey,
@@ -8,7 +14,7 @@ import type { TranslationKey } from "#/i18n";
 
 export interface DashboardNavItem {
 	id: string;
-	to: "/dashboard";
+	to: "/dashboard" | "/organizations" | "/employees" | "/timesheets";
 	labelKey: TranslationKey<"dashboard">;
 	icon: LucideIcon;
 	exact?: boolean;
@@ -23,6 +29,29 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
 		labelKey: "nav.overview",
 		icon: LayoutDashboard,
 		requiredPermission: "dashboard.overview.view",
+	},
+	{
+		id: "organizations",
+		to: "/organizations",
+		labelKey: "nav.organizations",
+		icon: Building2,
+		allowedRoles: ["SUPER_ADMIN"],
+		requiredPermission: "organizations.manage",
+	},
+	{
+		id: "employees",
+		to: "/employees",
+		labelKey: "nav.employees",
+		icon: Users,
+		allowedRoles: ["SUPER_ADMIN", "ADMIN"],
+		requiredPermission: "employees.list.view",
+	},
+	{
+		id: "timesheets",
+		to: "/timesheets",
+		labelKey: "nav.timesheets",
+		icon: Clock,
+		requiredPermission: "timesheets.own.manage",
 	},
 ];
 

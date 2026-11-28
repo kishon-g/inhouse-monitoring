@@ -1,6 +1,9 @@
 {
 	"nav": {
 		"overview": "மேலோட்டம்",
+		"organizations": "நிறுவனங்கள்",
+		"employees": "ஊழியர்கள்",
+		"timesheets": "நேர அட்டவணைகள்",
 		"openMenu": "வழிசெலுத்தலைத் திற",
 		"collapseSidebar": "பக்கப்பட்டியைச் சுருக்கு",
 		"expandSidebar": "பக்கப்பட்டியை விரிவாக்கு"

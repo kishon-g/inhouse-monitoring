@@ -67,8 +67,74 @@ const serverEnvSchema = z
 		),
 		ROLLBAR_SERVER_TOKEN: optionalNonEmptyString,
 		ROLLBAR_ENVIRONMENT: optionalNonEmptyString,
+		EMPLOYEE_ENCRYPTION_KEYS: optionalNonEmptyString,
+		EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID: optionalNonEmptyString,
 	})
 	.superRefine((data, ctx) => {
+		if (data.EMPLOYEE_ENCRYPTION_KEYS) {
+			const parsedIds = new Set<string>();
+			const entries = data.EMPLOYEE_ENCRYPTION_KEYS.split(",")
+				.map((item) => item.trim())
+				.filter(Boolean);
+			if (entries.length === 0) {
+				ctx.addIssue({
+					code: "custom",
+					message:
+						"EMPLOYEE_ENCRYPTION_KEYS must contain at least one <kid>:<base64-32-byte-key> entry",
+					path: ["EMPLOYEE_ENCRYPTION_KEYS"],
+				});
+			}
+			for (const entry of entries) {
+				const sepIdx = entry.indexOf(":");
+				if (sepIdx <= 0) {
+					ctx.addIssue({
+						code: "custom",
+						message: `Malformed EMPLOYEE_ENCRYPTION_KEYS entry "${entry}". Expected <kid>:<base64-key>`,
+						path: ["EMPLOYEE_ENCRYPTION_KEYS"],
+					});
+					continue;
+				}
+				const kid = entry.slice(0, sepIdx).trim();
+				const rawKey = entry.slice(sepIdx + 1).trim();
+				if (!/^[a-z0-9_-]{1,16}$/.test(kid)) {
+					ctx.addIssue({
+						code: "custom",
+						message: `Invalid key ID "${kid}" in EMPLOYEE_ENCRYPTION_KEYS`,
+						path: ["EMPLOYEE_ENCRYPTION_KEYS"],
+					});
+					continue;
+				}
+				const buf = Buffer.from(rawKey, "base64");
+				if (buf.length !== 32) {
+					ctx.addIssue({
+						code: "custom",
+						message: `Key "${kid}" in EMPLOYEE_ENCRYPTION_KEYS must decode to exactly 32 bytes (256 bits)`,
+						path: ["EMPLOYEE_ENCRYPTION_KEYS"],
+					});
+					continue;
+				}
+				parsedIds.add(kid);
+			}
+			if (
+				!data.EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID ||
+				!parsedIds.has(data.EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID)
+			) {
+				ctx.addIssue({
+					code: "custom",
+					message:
+						"EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID must match a valid key ID in EMPLOYEE_ENCRYPTION_KEYS",
+					path: ["EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID"],
+				});
+			}
+		} else if (data.EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID) {
+			ctx.addIssue({
+				code: "custom",
+				message:
+					"EMPLOYEE_ENCRYPTION_KEYS must be set when EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID is configured",
+				path: ["EMPLOYEE_ENCRYPTION_KEYS"],
+			});
+		}
+
 		if (!data.BETTER_AUTH_API_KEY && !data.BETTER_AUTH_SECRET) {
 			ctx.addIssue({
 				code: "custom",
