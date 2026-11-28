@@ -17,6 +17,7 @@ import commonEn from "#/i18n/locales/en/common.json";
 import dashboardEn from "#/i18n/locales/en/dashboard.json";
 import employeesEn from "#/i18n/locales/en/employees.json";
 import organizationsEn from "#/i18n/locales/en/organizations.json";
+import projectsEn from "#/i18n/locales/en/projects.json";
 import settingsEn from "#/i18n/locales/en/settings.json";
 import timesheetsEn from "#/i18n/locales/en/timesheets.json";
 import authSi from "#/i18n/locales/si/auth.json";
@@ -24,6 +25,7 @@ import commonSi from "#/i18n/locales/si/common.json";
 import dashboardSi from "#/i18n/locales/si/dashboard.json";
 import employeesSi from "#/i18n/locales/si/employees.json";
 import organizationsSi from "#/i18n/locales/si/organizations.json";
+import projectsSi from "#/i18n/locales/si/projects.json";
 import settingsSi from "#/i18n/locales/si/settings.json";
 import timesheetsSi from "#/i18n/locales/si/timesheets.json";
 import authTa from "#/i18n/locales/ta/auth.json";
@@ -31,6 +33,7 @@ import commonTa from "#/i18n/locales/ta/common.json";
 import dashboardTa from "#/i18n/locales/ta/dashboard.json";
 import employeesTa from "#/i18n/locales/ta/employees.json";
 import organizationsTa from "#/i18n/locales/ta/organizations.json";
+import projectsTa from "#/i18n/locales/ta/projects.json";
 import settingsTa from "#/i18n/locales/ta/settings.json";
 import timesheetsTa from "#/i18n/locales/ta/timesheets.json";
 import type {
@@ -49,6 +52,7 @@ const MESSAGES: Record<Locale, TranslationNamespaces> = {
 		settings: settingsEn,
 		organizations: organizationsEn,
 		employees: employeesEn,
+		projects: projectsEn,
 		timesheets: timesheetsEn,
 	},
 	ta: {
@@ -58,6 +62,7 @@ const MESSAGES: Record<Locale, TranslationNamespaces> = {
 		settings: settingsTa,
 		organizations: organizationsTa,
 		employees: employeesTa,
+		projects: projectsTa,
 		timesheets: timesheetsTa,
 	},
 	si: {
@@ -67,6 +72,7 @@ const MESSAGES: Record<Locale, TranslationNamespaces> = {
 		settings: settingsSi,
 		organizations: organizationsSi,
 		employees: employeesSi,
+		projects: projectsSi,
 		timesheets: timesheetsSi,
 	},
 };

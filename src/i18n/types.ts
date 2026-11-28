@@ -3,6 +3,7 @@ import type commonEn from "#/i18n/locales/en/common.json";
 import type dashboardEn from "#/i18n/locales/en/dashboard.json";
 import type employeesEn from "#/i18n/locales/en/employees.json";
 import type organizationsEn from "#/i18n/locales/en/organizations.json";
+import type projectsEn from "#/i18n/locales/en/projects.json";
 import type settingsEn from "#/i18n/locales/en/settings.json";
 import type timesheetsEn from "#/i18n/locales/en/timesheets.json";
 
@@ -13,6 +14,7 @@ export interface TranslationNamespaces {
 	settings: typeof settingsEn;
 	organizations: typeof organizationsEn;
 	employees: typeof employeesEn;
+	projects: typeof projectsEn;
 	timesheets: typeof timesheetsEn;
 }
 

@@ -1,6 +1,7 @@
 import {
 	Building2,
 	Clock,
+	FolderKanban,
 	LayoutDashboard,
 	type LucideIcon,
 	Users,
@@ -14,7 +15,12 @@ import type { TranslationKey } from "#/i18n";
 
 export interface DashboardNavItem {
 	id: string;
-	to: "/dashboard" | "/organizations" | "/employees" | "/timesheets";
+	to:
+		| "/dashboard"
+		| "/organizations"
+		| "/employees"
+		| "/projects"
+		| "/timesheets";
 	labelKey: TranslationKey<"dashboard">;
 	icon: LucideIcon;
 	exact?: boolean;
@@ -45,6 +51,13 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
 		icon: Users,
 		allowedRoles: ["SUPER_ADMIN", "ADMIN"],
 		requiredPermission: "employees.list.view",
+	},
+	{
+		id: "projects",
+		to: "/projects",
+		labelKey: "nav.projects",
+		icon: FolderKanban,
+		requiredPermission: "projects.view",
 	},
 	{
 		id: "timesheets",

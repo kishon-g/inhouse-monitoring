@@ -51,6 +51,7 @@ const GROUP_LABEL_KEYS: Record<
 	dashboard: "accessControl.groups.dashboard",
 	organizations: "accessControl.groups.organizations",
 	employees: "accessControl.groups.employees",
+	projects: "accessControl.groups.projects",
 	timesheets: "accessControl.groups.timesheets",
 	users: "accessControl.groups.users",
 	account: "accessControl.groups.account",
