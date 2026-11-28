@@ -24,6 +24,40 @@
 	},
 	"overview": {
 		"title": "Overview",
+		"filters": {
+			"allOrganizations": "All Organizations",
+			"dateFrom": "From",
+			"dateTo": "To",
+			"clear": "Clear filters",
+			"orgView": "Organization",
+			"myWorkView": "My Work"
+		},
+		"kpi": {
+			"totalOrganizations": "Total Organizations",
+			"totalEmployees": "Total Employees",
+			"totalHoursLogged": "Total Hours Logged",
+			"approvalRate": "Timesheet Approval Rate",
+			"pendingApprovals": "Pending Approvals",
+			"activeProjects": "Active Projects",
+			"hoursWorked": "Hours Worked",
+			"projectsWorkedOn": "Projects Worked On",
+			"averageDailyHours": "Avg Daily Hours",
+			"timesheetStatus": "Timesheet Status"
+		},
+		"charts": {
+			"hoursTrend": "Logged Hours Over Time",
+			"employeesByOrg": "Employees by Organization",
+			"hoursByOrg": "Logged Hours by Organization",
+			"hoursByProject": "Hours by Project",
+			"workTypeBreakdown": "Hours by Type of Work",
+			"timesheetStatus": "Timesheet Status Breakdown",
+			"employeesByDepartment": "Employees by Department",
+			"employeesByRole": "Employees by Role",
+			"departmentTab": "Department",
+			"roleTab": "Role",
+			"recentTimesheets": "Recent Timesheets",
+			"logTime": "Open Timesheets"
+		},
 		"empty": {
 			"noDataTitle": "No data available",
 			"noDataDescription": "Dashboard metrics will appear here once configured."
