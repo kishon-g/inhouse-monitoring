@@ -24,6 +24,40 @@
 	},
 	"overview": {
 		"title": "සාරාංශය",
+		"filters": {
+			"allOrganizations": "සියලුම ආයතන",
+			"dateFrom": "සිට",
+			"dateTo": "දක්වා",
+			"clear": "පෙරහන් ඉවත් කරන්න",
+			"orgView": "ආයතනය",
+			"myWorkView": "මගේ වැඩ"
+		},
+		"kpi": {
+			"totalOrganizations": "මුළු ආයතන",
+			"totalEmployees": "මුළු සේවකයින්",
+			"totalHoursLogged": "වාර්තා කළ මුළු පැය",
+			"approvalRate": "අනුමත කිරීමේ අනුපාතය",
+			"pendingApprovals": "පොරොත්තු අනුමැතීන්",
+			"activeProjects": "සක්‍රීය ව්‍යාපෘති",
+			"hoursWorked": "වැඩ කළ පැය",
+			"projectsWorkedOn": "වැඩ කළ ව්‍යාපෘති",
+			"averageDailyHours": "සාමාන්‍ය දෛනික පැය",
+			"timesheetStatus": "කාල සටහන් තත්ත්වය"
+		},
+		"charts": {
+			"hoursTrend": "කාලයත් සමඟ වාර්තා කළ පැය",
+			"employeesByOrg": "ආයතනය අනුව සේවකයින්",
+			"hoursByOrg": "ආයතනය අනුව පැය",
+			"hoursByProject": "ව්‍යාපෘතිය අනුව පැය",
+			"workTypeBreakdown": "වැඩ වර්ගය අනුව පැය",
+			"timesheetStatus": "කාල සටහන් තත්ත්ව විශ්ලේෂණය",
+			"employeesByDepartment": "දෙපාර්තමේන්තුව අනුව සේවකයින්",
+			"employeesByRole": "තනතුර අනුව සේවකයින්",
+			"departmentTab": "දෙපාර්තමේන්තුව",
+			"roleTab": "තනතුර",
+			"recentTimesheets": "මෑත කාල සටහන්",
+			"logTime": "කාල සටහන් විවෘත කරන්න"
+		},
 		"empty": {
 			"noDataTitle": "දත්ත නොමැත",
 			"noDataDescription": "වින්‍යාස කළ පසු උපකරණ පුවරු දත්ත මෙහි දිස්වනු ඇත."

@@ -24,6 +24,40 @@
 	},
 	"overview": {
 		"title": "மேலோட்டம்",
+		"filters": {
+			"allOrganizations": "அனைத்து நிறுவனங்கள்",
+			"dateFrom": "தொடக்கம்",
+			"dateTo": "முடிவு",
+			"clear": "வடிகட்டிகளை அழி",
+			"orgView": "நிறுவனம்",
+			"myWorkView": "எனது பணி"
+		},
+		"kpi": {
+			"totalOrganizations": "மொத்த நிறுவனங்கள்",
+			"totalEmployees": "மொத்த ஊழியர்கள்",
+			"totalHoursLogged": "பதிவான மொத்த மணிநேரம்",
+			"approvalRate": "அங்கீகார விகிதம்",
+			"pendingApprovals": "நிலுவை அங்கீகாரங்கள்",
+			"activeProjects": "செயலில் உள்ள திட்டங்கள்",
+			"hoursWorked": "பணிபுரிந்த மணிநேரம்",
+			"projectsWorkedOn": "பணிபுரிந்த திட்டங்கள்",
+			"averageDailyHours": "சராசரி தினசரி மணிநேரம்",
+			"timesheetStatus": "நேர அட்டவணை நிலை"
+		},
+		"charts": {
+			"hoursTrend": "காலப்போக்கில் பதிவான மணிநேரம்",
+			"employeesByOrg": "நிறுவனம் வாரியான ஊழியர்கள்",
+			"hoursByOrg": "நிறுவனம் வாரியான மணிநேரம்",
+			"hoursByProject": "திட்டம் வாரியான மணிநேரம்",
+			"workTypeBreakdown": "வேலை வகை வாரியான மணிநேரம்",
+			"timesheetStatus": "நேர அட்டவணை நிலை பகுப்பு",
+			"employeesByDepartment": "துறை வாரியான ஊழியர்கள்",
+			"employeesByRole": "பதவி வாரியான ஊழியர்கள்",
+			"departmentTab": "துறை",
+			"roleTab": "பதவி",
+			"recentTimesheets": "சமீபத்திய நேர அட்டவணைகள்",
+			"logTime": "நேர அட்டவணையைத் திற"
+		},
 		"empty": {
 			"noDataTitle": "தரவு இல்லை",
 			"noDataDescription": "கட்டமைக்கப்பட்டதும் டாஷ்போர்டு தரவு இங்கே தோன்றும்."
