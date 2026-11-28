@@ -1,0 +1,46 @@
+{
+	"title": "Projects",
+	"addProject": "New Project",
+	"empty": "No projects found.",
+	"sections": {
+		"details": "Project Details",
+		"team": "Project Team Assignments"
+	},
+	"fields": {
+		"projectCode": "Project Code",
+		"name": "Project Name",
+		"description": "Description",
+		"startDate": "Start Date",
+		"endDate": "End Date",
+		"status": "Status",
+		"pm": "Project Manager (PM)",
+		"techLead": "Tech Lead",
+		"devs": "Developers",
+		"designers": "Designers",
+		"qas": "QAs"
+	},
+	"roles": {
+		"PM": "PM",
+		"TECH_LEAD": "Tech Lead",
+		"DEV": "Developer",
+		"DESIGNER": "Designer",
+		"QA": "QA"
+	},
+	"status": {
+		"PLANNED": "Planned",
+		"ACTIVE": "Active",
+		"ON_HOLD": "On Hold",
+		"COMPLETED": "Completed",
+		"CANCELLED": "Cancelled"
+	},
+	"actions": {
+		"create": "Create Project",
+		"cancel": "Cancel",
+		"delete": "Delete"
+	},
+	"toast": {
+		"created": "Project created",
+		"deleted": "Project moved to Trash",
+		"error": "Failed to save project"
+	}
+}
