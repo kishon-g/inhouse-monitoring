@@ -26,6 +26,7 @@ import {
 	AuthError,
 	getServerSession,
 	requireAuth,
+	requireOrgScope,
 	requirePermission,
 	requireRole,
 } from "#/server/auth/guards";
@@ -158,5 +159,47 @@ describe("server auth guards", () => {
 		mocks.hasRolePermission.mockResolvedValueOnce(true);
 
 		await expect(requirePermission("users.list.view")).resolves.toBe(admin);
+	});
+
+	it("requireOrgScope isolates ADMIN and USER to their organization and lets SUPER_ADMIN access any org", async () => {
+		const superAdmin = makeSession({
+			role: "SUPER_ADMIN",
+			organizationId: null,
+		});
+		mocks.getSession.mockResolvedValueOnce(superAdmin);
+		await expect(requireOrgScope("org_target")).resolves.toEqual({
+			session: superAdmin,
+			organizationId: "org_target",
+			isSuperAdmin: true,
+		});
+
+		const adminOrgA = makeSession({
+			role: "ADMIN",
+			organizationId: "org_a",
+		});
+		mocks.getSession.mockResolvedValueOnce(adminOrgA);
+		await expect(requireOrgScope("org_a")).resolves.toEqual({
+			session: adminOrgA,
+			organizationId: "org_a",
+			isSuperAdmin: false,
+		});
+
+		mocks.getSession.mockResolvedValueOnce(adminOrgA);
+		await expect(requireOrgScope("org_b")).rejects.toMatchObject({
+			name: "AuthError",
+			status: 403,
+			message: "FORBIDDEN_ORGANIZATION_SCOPE",
+		});
+
+		const unassignedUser = makeSession({
+			role: "USER",
+			organizationId: null,
+		});
+		mocks.getSession.mockResolvedValueOnce(unassignedUser);
+		await expect(requireOrgScope()).rejects.toMatchObject({
+			name: "AuthError",
+			status: 403,
+			message: "ORGANIZATION_REQUIRED",
+		});
 	});
 });

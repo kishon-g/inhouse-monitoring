@@ -14,11 +14,15 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as SettingsRouteImport } from './routes/_settings'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppEmployeesRouteImport } from './routes/_app/employees'
+import { Route as AppOrganizationsRouteImport } from './routes/_app/organizations'
+import { Route as AppTimesheetsRouteImport } from './routes/_app/timesheets'
 import { Route as AuthChangePasswordRouteImport } from './routes/_auth/change-password'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthSetup2faRouteImport } from './routes/_auth/setup-2fa'
+import { Route as AppEmployeesNewRouteImport } from './routes/_app/employees.new'
 import { Route as AuthAuthChallengeRouteImport } from './routes/_auth/auth.challenge'
 import { Route as SettingsSettingsIndexRouteImport } from './routes/_settings/settings.index'
 import { Route as SettingsSettingsAccessControlRouteImport } from './routes/_settings/settings.access-control'
@@ -55,6 +59,21 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEmployeesRoute = AppEmployeesRouteImport.update({
+  id: '/employees',
+  path: '/employees',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOrganizationsRoute = AppOrganizationsRouteImport.update({
+  id: '/organizations',
+  path: '/organizations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTimesheetsRoute = AppTimesheetsRouteImport.update({
+  id: '/timesheets',
+  path: '/timesheets',
+  getParentRoute: () => AppRoute,
+} as any)
 const AuthChangePasswordRoute = AuthChangePasswordRouteImport.update({
   id: '/change-password',
   path: '/change-password',
@@ -79,6 +98,11 @@ const AuthSetup2faRoute = AuthSetup2faRouteImport.update({
   id: '/setup-2fa',
   path: '/setup-2fa',
   getParentRoute: () => AuthRoute,
+} as any)
+const AppEmployeesNewRoute = AppEmployeesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AppEmployeesRoute,
 } as any)
 const AuthAuthChallengeRoute = AuthAuthChallengeRouteImport.update({
   id: '/auth/challenge',
@@ -156,11 +180,15 @@ const SettingsSettingsUsersIndexRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof AppDashboardRoute
+  '/employees': typeof AppEmployeesRouteWithChildren
+  '/organizations': typeof AppOrganizationsRoute
+  '/timesheets': typeof AppTimesheetsRoute
   '/change-password': typeof AuthChangePasswordRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/setup-2fa': typeof AuthSetup2faRoute
+  '/employees/new': typeof AppEmployeesNewRoute
   '/auth/challenge': typeof AuthAuthChallengeRouteWithChildren
   '/settings/access-control': typeof SettingsSettingsAccessControlRoute
   '/settings/audit-logs': typeof SettingsSettingsAuditLogsRoute
@@ -178,11 +206,15 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof AppDashboardRoute
+  '/employees': typeof AppEmployeesRouteWithChildren
+  '/organizations': typeof AppOrganizationsRoute
+  '/timesheets': typeof AppTimesheetsRoute
   '/change-password': typeof AuthChangePasswordRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/setup-2fa': typeof AuthSetup2faRoute
+  '/employees/new': typeof AppEmployeesNewRoute
   '/settings/access-control': typeof SettingsSettingsAccessControlRoute
   '/settings/audit-logs': typeof SettingsSettingsAuditLogsRoute
   '/settings/danger-zone': typeof SettingsSettingsDangerZoneRoute
@@ -203,11 +235,15 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_settings': typeof SettingsRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/employees': typeof AppEmployeesRouteWithChildren
+  '/_app/organizations': typeof AppOrganizationsRoute
+  '/_app/timesheets': typeof AppTimesheetsRoute
   '/_auth/change-password': typeof AuthChangePasswordRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/setup-2fa': typeof AuthSetup2faRoute
+  '/_app/employees/new': typeof AppEmployeesNewRoute
   '/_auth/auth/challenge': typeof AuthAuthChallengeRouteWithChildren
   '/_settings/settings/access-control': typeof SettingsSettingsAccessControlRoute
   '/_settings/settings/audit-logs': typeof SettingsSettingsAuditLogsRoute
@@ -227,11 +263,15 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/employees'
+    | '/organizations'
+    | '/timesheets'
     | '/change-password'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/setup-2fa'
+    | '/employees/new'
     | '/auth/challenge'
     | '/settings/access-control'
     | '/settings/audit-logs'
@@ -249,11 +289,15 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
+    | '/employees'
+    | '/organizations'
+    | '/timesheets'
     | '/change-password'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
     | '/setup-2fa'
+    | '/employees/new'
     | '/settings/access-control'
     | '/settings/audit-logs'
     | '/settings/danger-zone'
@@ -273,11 +317,15 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_settings'
     | '/_app/dashboard'
+    | '/_app/employees'
+    | '/_app/organizations'
+    | '/_app/timesheets'
     | '/_auth/change-password'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/reset-password'
     | '/_auth/setup-2fa'
+    | '/_app/employees/new'
     | '/_auth/auth/challenge'
     | '/_settings/settings/access-control'
     | '/_settings/settings/audit-logs'
@@ -338,6 +386,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/employees': {
+      id: '/_app/employees'
+      path: '/employees'
+      fullPath: '/employees'
+      preLoaderRoute: typeof AppEmployeesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/organizations': {
+      id: '/_app/organizations'
+      path: '/organizations'
+      fullPath: '/organizations'
+      preLoaderRoute: typeof AppOrganizationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/timesheets': {
+      id: '/_app/timesheets'
+      path: '/timesheets'
+      fullPath: '/timesheets'
+      preLoaderRoute: typeof AppTimesheetsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_auth/change-password': {
       id: '/_auth/change-password'
       path: '/change-password'
@@ -372,6 +441,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/setup-2fa'
       preLoaderRoute: typeof AuthSetup2faRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/_app/employees/new': {
+      id: '/_app/employees/new'
+      path: '/new'
+      fullPath: '/employees/new'
+      preLoaderRoute: typeof AppEmployeesNewRouteImport
+      parentRoute: typeof AppEmployeesRoute
     }
     '/_auth/auth/challenge': {
       id: '/_auth/auth/challenge'
@@ -467,12 +543,30 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppEmployeesRouteChildren {
+  AppEmployeesNewRoute: typeof AppEmployeesNewRoute
+}
+
+const AppEmployeesRouteChildren: AppEmployeesRouteChildren = {
+  AppEmployeesNewRoute: AppEmployeesNewRoute,
+}
+
+const AppEmployeesRouteWithChildren = AppEmployeesRoute._addFileChildren(
+  AppEmployeesRouteChildren,
+)
+
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
+  AppEmployeesRoute: typeof AppEmployeesRouteWithChildren
+  AppOrganizationsRoute: typeof AppOrganizationsRoute
+  AppTimesheetsRoute: typeof AppTimesheetsRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
+  AppEmployeesRoute: AppEmployeesRouteWithChildren,
+  AppOrganizationsRoute: AppOrganizationsRoute,
+  AppTimesheetsRoute: AppTimesheetsRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

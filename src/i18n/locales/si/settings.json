@@ -327,6 +327,9 @@
 		},
 		"groups": {
 			"dashboard": "උපකරණ පුවරුව සහ විශ්ලේෂණ",
+			"organizations": "ආයතන",
+			"employees": "සේවකයින්",
+			"timesheets": "කාල සටහන්",
 			"beneficiaries": "ප්‍රතිලාභීන්",
 			"users": "පරිශීලක කළමනාකරණය",
 			"account": "ගිණුම සහ ආරක්ෂාව",
