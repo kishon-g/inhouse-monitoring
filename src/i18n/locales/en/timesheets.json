@@ -1,0 +1,50 @@
+{
+	"title": "Timesheets",
+	"myTimesheets": "My Timesheets",
+	"reviewQueue": "Approvals",
+	"empty": "No timesheets yet.",
+	"fields": {
+		"periodStart": "Period Start",
+		"periodEnd": "Period End",
+		"workDate": "Date",
+		"fromTime": "From Time",
+		"toTime": "To Time",
+		"project": "Project",
+		"workType": "Type of Work",
+		"description": "Description",
+		"notes": "Notes",
+		"totalHours": "Total Hours",
+		"rejectionReason": "Rejection Reason"
+	},
+	"workTypes": {
+		"DEVELOPMENT": "Development",
+		"QA": "QA",
+		"DESIGN": "Design",
+		"MEETING": "Meeting",
+		"SUPPORT": "Support",
+		"DOCUMENTATION": "Documentation",
+		"GENERIC": "Generic",
+		"OTHER": "Other"
+	},
+	"status": {
+		"DRAFT": "Draft",
+		"SUBMITTED": "Submitted",
+		"APPROVED": "Approved",
+		"REJECTED": "Rejected"
+	},
+	"actions": {
+		"addEntry": "Add Entry",
+		"remove": "Remove",
+		"saveDraft": "Save Draft",
+		"submit": "Submit Timesheet",
+		"approve": "Approve",
+		"reject": "Reject"
+	},
+	"toast": {
+		"saved": "Timesheet draft saved",
+		"submitted": "Timesheet submitted for approval",
+		"approved": "Timesheet approved",
+		"rejected": "Timesheet rejected",
+		"error": "Timesheet action failed"
+	}
+}

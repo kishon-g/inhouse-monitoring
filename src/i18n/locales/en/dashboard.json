@@ -1,6 +1,9 @@
 {
 	"nav": {
 		"overview": "Overview",
+		"organizations": "Organizations",
+		"employees": "Employees",
+		"timesheets": "Timesheets",
 		"openMenu": "Open navigation",
 		"collapseSidebar": "Collapse sidebar",
 		"expandSidebar": "Expand sidebar"

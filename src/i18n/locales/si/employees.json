@@ -1,0 +1,54 @@
+{
+	"title": "සේවකයින්",
+	"addEmployee": "සේවකයෙකු එක් කරන්න",
+	"rolesTitle": "සේවක තනතුරු",
+	"addRole": "තනතුරක් එක් කරන්න",
+	"empty": "සේවකයින් කිසිවෙකු හමු නොවීය.",
+	"sections": {
+		"identity": "අනන්‍යතාව සහ ගිණුම",
+		"contact": "සම්බන්ධතා සහ හදිසි තොරතුරු",
+		"employment": "රැකියාව සහ තනතුර",
+		"documents": "ලේඛන"
+	},
+	"fields": {
+		"employeeCode": "සේවක කේතය",
+		"firstName": "මුල් නම",
+		"lastName": "අවසන් නම",
+		"workEmail": "වැඩ විද්‍යුත් තැපෑල",
+		"personalEmail": "පුද්ගලික විද්‍යුත් තැපෑල",
+		"dateOfBirth": "උපන් දිනය",
+		"gender": "ස්ත්‍රී පුරුෂ භාවය",
+		"nationalId": "ජාතික හැඳුනුම්පත් අංකය",
+		"primaryPhone": "ප්‍රධාන දුරකථනය",
+		"secondaryPhone": "ද්විතීයික දුරකථනය",
+		"addressStreet1": "වීදි ලිපිනය 1",
+		"addressCity": "නගරය",
+		"addressCountry": "රට",
+		"emergencyContactName": "හදිසි සම්බන්ධතා නම",
+		"emergencyContactPhone": "හදිසි සම්බන්ධතා දුරකථනය",
+		"employeeRole": "සේවක තනතුර",
+		"manager": "කළමනාකරු",
+		"department": "දෙපාර්තමේන්තුව",
+		"jobTitle": "රැකියා තනතුර",
+		"employmentType": "සේවා වර්ගය",
+		"workMode": "සේවා ආකාරය",
+		"employmentStatus": "තත්ත්වය",
+		"hireDate": "බඳවාගත් දිනය",
+		"weeklyHoursTarget": "සතිපතා පැය ඉලක්කය",
+		"roleName": "තනතුරේ නම",
+		"hierarchyLevel": "ධුරාවලි මට්ටම",
+		"parentRole": "ඉහළ තනතුර",
+		"canApproveTimesheets": "කාල සටහන් අනුමත කළ හැකිය"
+	},
+	"actions": {
+		"next": "ඊළඟ",
+		"submit": "සේවකයා සුරකින්න",
+		"cancel": "අවලංගු කරන්න",
+		"createRole": "තනතුර සාදන්න"
+	},
+	"toast": {
+		"created": "සේවකයා සුරකින ලදි",
+		"roleCreated": "සේවක තනතුර සාදන ලදි",
+		"error": "සේවකයා සුරැකීමට අසමත් විය"
+	}
+}

@@ -15,15 +15,24 @@ import {
 import authEn from "#/i18n/locales/en/auth.json";
 import commonEn from "#/i18n/locales/en/common.json";
 import dashboardEn from "#/i18n/locales/en/dashboard.json";
+import employeesEn from "#/i18n/locales/en/employees.json";
+import organizationsEn from "#/i18n/locales/en/organizations.json";
 import settingsEn from "#/i18n/locales/en/settings.json";
+import timesheetsEn from "#/i18n/locales/en/timesheets.json";
 import authSi from "#/i18n/locales/si/auth.json";
 import commonSi from "#/i18n/locales/si/common.json";
 import dashboardSi from "#/i18n/locales/si/dashboard.json";
+import employeesSi from "#/i18n/locales/si/employees.json";
+import organizationsSi from "#/i18n/locales/si/organizations.json";
 import settingsSi from "#/i18n/locales/si/settings.json";
+import timesheetsSi from "#/i18n/locales/si/timesheets.json";
 import authTa from "#/i18n/locales/ta/auth.json";
 import commonTa from "#/i18n/locales/ta/common.json";
 import dashboardTa from "#/i18n/locales/ta/dashboard.json";
+import employeesTa from "#/i18n/locales/ta/employees.json";
+import organizationsTa from "#/i18n/locales/ta/organizations.json";
 import settingsTa from "#/i18n/locales/ta/settings.json";
+import timesheetsTa from "#/i18n/locales/ta/timesheets.json";
 import type {
 	Namespace,
 	TranslationKey,
@@ -38,18 +47,27 @@ const MESSAGES: Record<Locale, TranslationNamespaces> = {
 		auth: authEn,
 		dashboard: dashboardEn,
 		settings: settingsEn,
+		organizations: organizationsEn,
+		employees: employeesEn,
+		timesheets: timesheetsEn,
 	},
 	ta: {
 		common: commonTa,
 		auth: authTa,
 		dashboard: dashboardTa,
 		settings: settingsTa,
+		organizations: organizationsTa,
+		employees: employeesTa,
+		timesheets: timesheetsTa,
 	},
 	si: {
 		common: commonSi,
 		auth: authSi,
 		dashboard: dashboardSi,
 		settings: settingsSi,
+		organizations: organizationsSi,
+		employees: employeesSi,
+		timesheets: timesheetsSi,
 	},
 };
 

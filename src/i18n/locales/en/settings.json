@@ -327,6 +327,9 @@
 		},
 		"groups": {
 			"dashboard": "Dashboard & Analytics",
+			"organizations": "Organizations",
+			"employees": "Employees",
+			"timesheets": "Timesheets",
 			"beneficiaries": "Beneficiaries",
 			"users": "User Management",
 			"account": "Account & Security",

@@ -1,13 +1,19 @@
 import type authEn from "#/i18n/locales/en/auth.json";
 import type commonEn from "#/i18n/locales/en/common.json";
 import type dashboardEn from "#/i18n/locales/en/dashboard.json";
+import type employeesEn from "#/i18n/locales/en/employees.json";
+import type organizationsEn from "#/i18n/locales/en/organizations.json";
 import type settingsEn from "#/i18n/locales/en/settings.json";
+import type timesheetsEn from "#/i18n/locales/en/timesheets.json";
 
 export interface TranslationNamespaces {
 	common: typeof commonEn;
 	auth: typeof authEn;
 	dashboard: typeof dashboardEn;
 	settings: typeof settingsEn;
+	organizations: typeof organizationsEn;
+	employees: typeof employeesEn;
+	timesheets: typeof timesheetsEn;
 }
 
 export type Namespace = keyof TranslationNamespaces;
