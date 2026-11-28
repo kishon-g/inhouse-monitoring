@@ -77,3 +77,77 @@ export async function requirePermission(
 
 	return session;
 }
+
+export interface OrganizationScope {
+	session: AuthSession;
+	organizationId: string | null;
+	isSuperAdmin: boolean;
+}
+
+/**
+ * Enforces strict multi-organization tenant isolation (ADR-007).
+ * - SUPER_ADMIN may operate across all organizations (organizationId = targetOrganizationId ?? null).
+ * - ADMIN and USER are unconditionally locked to session.user.organizationId; passing a
+ *   mismatched targetOrganizationId throws 403 Forbidden.
+ */
+export async function requireOrgScope(
+	targetOrganizationId?: string | null,
+	featureKey?: FeatureKey,
+): Promise<OrganizationScope> {
+	const session = featureKey
+		? await requirePermission(featureKey)
+		: await requireAuth();
+
+	const requestedOrgId = targetOrganizationId?.trim() || null;
+
+	if (session.user.role === "SUPER_ADMIN") {
+		return {
+			session,
+			organizationId: requestedOrgId,
+			isSuperAdmin: true,
+		};
+	}
+
+	const userOrgId =
+		typeof session.user.organizationId === "string" &&
+		session.user.organizationId.trim().length > 0
+			? session.user.organizationId.trim()
+			: null;
+
+	if (!userOrgId) {
+		throw new AuthError("ORGANIZATION_REQUIRED", 403);
+	}
+
+	if (requestedOrgId && requestedOrgId !== userOrgId) {
+		throw new AuthError("FORBIDDEN_ORGANIZATION_SCOPE", 403);
+	}
+
+	return {
+		session,
+		organizationId: userOrgId,
+		isSuperAdmin: false,
+	};
+}
+
+/**
+ * Strict variant of `requireOrgScope` that always resolves a concrete `organizationId`
+ * (requiring `SUPER_ADMIN` to explicitly specify `targetOrganizationId`).
+ */
+export async function requireConcreteOrgScope(
+	targetOrganizationId?: string | null,
+	featureKey?: FeatureKey,
+): Promise<{
+	session: AuthSession;
+	organizationId: string;
+	isSuperAdmin: boolean;
+}> {
+	const scope = await requireOrgScope(targetOrganizationId, featureKey);
+	if (!scope.organizationId) {
+		throw new AuthError("ORGANIZATION_REQUIRED", 403);
+	}
+	return {
+		session: scope.session,
+		organizationId: scope.organizationId,
+		isSuperAdmin: scope.isSuperAdmin,
+	};
+}

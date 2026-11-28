@@ -13,6 +13,9 @@ export const CONFIGURABLE_RBAC_ROLES = [
 
 export const PERMISSION_GROUPS = [
 	"dashboard",
+	"organizations",
+	"employees",
+	"timesheets",
 	"users",
 	"account",
 	"accessControl",
@@ -37,6 +40,61 @@ export const FEATURE_PERMISSION_REGISTRY = [
 		key: "dashboard.overview.view",
 		group: "dashboard",
 		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: true },
+	},
+
+	// Organizations (Platform SUPER_ADMIN only)
+	{
+		key: "organizations.manage",
+		group: "organizations",
+		defaults: { SUPER_ADMIN: true, ADMIN: false, USER: false },
+		locks: {
+			SUPER_ADMIN: "LOCKED_ON",
+			ADMIN: "LOCKED_OFF",
+			USER: "LOCKED_OFF",
+		},
+	},
+
+	// Employees & Role Hierarchy
+	{
+		key: "employees.list.view",
+		group: "employees",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
+	{
+		key: "employees.create",
+		group: "employees",
+		parentKey: "employees.list.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
+	{
+		key: "employees.edit",
+		group: "employees",
+		parentKey: "employees.list.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
+	{
+		key: "employees.delete",
+		group: "employees",
+		parentKey: "employees.list.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
+	{
+		key: "employees.roles.manage",
+		group: "employees",
+		parentKey: "employees.list.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
+
+	// Timesheets
+	{
+		key: "timesheets.own.manage",
+		group: "timesheets",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: true },
+	},
+	{
+		key: "timesheets.review",
+		group: "timesheets",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
 	},
 
 	// User Management

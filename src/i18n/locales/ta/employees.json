@@ -1,0 +1,54 @@
+{
+	"title": "ஊழியர்கள்",
+	"addEmployee": "ஊழியர் சேர்",
+	"rolesTitle": "ஊழியர் பதவிகள்",
+	"addRole": "பதவி சேர்",
+	"empty": "ஊழியர்கள் எவரும் இல்லை.",
+	"sections": {
+		"identity": "அடையாளம் & கணக்கு",
+		"contact": "தொடர்பு & அவசர தகவல்",
+		"employment": "வேலை & பதவி",
+		"documents": "ஆவணங்கள்"
+	},
+	"fields": {
+		"employeeCode": "ஊழியர் குறியீடு",
+		"firstName": "முதல் பெயர்",
+		"lastName": "கடைசி பெயர்",
+		"workEmail": "பணி மின்னஞ்சல்",
+		"personalEmail": "தனிப்பட்ட மின்னஞ்சல்",
+		"dateOfBirth": "பிறந்த தேதி",
+		"gender": "பாலினம்",
+		"nationalId": "தேசிய அடையாள எண்",
+		"primaryPhone": "முதன்மை தொலைபேசி",
+		"secondaryPhone": "இரண்டாம் தொலைபேசி",
+		"addressStreet1": "தெரு முகவரி 1",
+		"addressCity": "நகரம்",
+		"addressCountry": "நாடு",
+		"emergencyContactName": "அவசர தொடர்பு பெயர்",
+		"emergencyContactPhone": "அவசர தொடர்பு தொலைபேசி",
+		"employeeRole": "ஊழியர் பதவி",
+		"manager": "மேலாளர்",
+		"department": "துறை",
+		"jobTitle": "பணிப் பெயர்",
+		"employmentType": "வேலை வகை",
+		"workMode": "பணி முறை",
+		"employmentStatus": "நிலை",
+		"hireDate": "சேர்ந்த தேதி",
+		"weeklyHoursTarget": "வாராந்திர மணி இலக்கு",
+		"roleName": "பதவிப் பெயர்",
+		"hierarchyLevel": "படிநிலை",
+		"parentRole": "மேல் பதவி",
+		"canApproveTimesheets": "நேர அட்டவணையை அங்கீகரிக்கலாம்"
+	},
+	"actions": {
+		"next": "அடுத்து",
+		"submit": "ஊழியரைச் சேமி",
+		"cancel": "ரத்து செய்",
+		"createRole": "பதவியை உருவாக்கு"
+	},
+	"toast": {
+		"created": "ஊழியர் சேமிக்கப்பட்டார்",
+		"roleCreated": "ஊழியர் பதவி உருவாக்கப்பட்டது",
+		"error": "ஊழியரைச் சேமிக்க முடியவில்லை"
+	}
+}

@@ -57,6 +57,11 @@ export const auth = betterAuth({
 				defaultValue: false,
 				input: false,
 			},
+			organizationId: {
+				type: "string",
+				required: false,
+				input: false,
+			},
 		},
 	},
 	databaseHooks: {

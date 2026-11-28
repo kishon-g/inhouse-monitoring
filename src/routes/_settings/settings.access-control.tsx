@@ -49,6 +49,9 @@ const GROUP_LABEL_KEYS: Record<
 	TranslationKey<"settings">
 > = {
 	dashboard: "accessControl.groups.dashboard",
+	organizations: "accessControl.groups.organizations",
+	employees: "accessControl.groups.employees",
+	timesheets: "accessControl.groups.timesheets",
 	users: "accessControl.groups.users",
 	account: "accessControl.groups.account",
 	accessControl: "accessControl.groups.accessControl",

@@ -1,0 +1,298 @@
+import crypto from "node:crypto";
+import {
+	computeDurationMinutes,
+	type ReviewTimesheetInput,
+	type SaveTimesheetDraftInput,
+} from "#/features/timesheets/schemas";
+import { recordAuditLog } from "#/server/audit/audit.service";
+import { AuthError, requireConcreteOrgScope } from "#/server/auth/guards";
+import {
+	findActiveEmployeeById,
+	findActiveEmployeeByUserId,
+} from "#/server/repositories/employee.repository";
+import { findEmployeeRoleById } from "#/server/repositories/employee-role.repository";
+import {
+	findActiveTimesheetById,
+	listActiveTimesheetsByEmployee,
+	listAssignedProjectsForEmployee,
+	listSubmittedTimesheetsForOrg,
+	type TimesheetWithEntries,
+	updateTimesheetStatus,
+	upsertTimesheetWithEntries,
+} from "#/server/repositories/timesheet.repository";
+
+export class TimesheetError extends Error {
+	readonly code:
+		| "EMPLOYEE_PROFILE_REQUIRED"
+		| "NOT_FOUND"
+		| "INVALID_STATUS_TRANSITION"
+		| "UNASSIGNED_PROJECT"
+		| "EMPTY_TIMESHEET"
+		| "SELF_APPROVAL_BLOCKED";
+
+	constructor(code: TimesheetError["code"], message: string) {
+		super(message);
+		this.name = "TimesheetError";
+		this.code = code;
+	}
+}
+
+export async function listMyTimesheets(
+	targetOrganizationId?: string | null,
+): Promise<TimesheetWithEntries[]> {
+	const { session, organizationId } = await requireConcreteOrgScope(
+		targetOrganizationId,
+		"timesheets.own.manage",
+	);
+	const emp = await findActiveEmployeeByUserId(organizationId, session.user.id);
+	if (!emp) {
+		return [];
+	}
+	return listActiveTimesheetsByEmployee(organizationId, emp.id);
+}
+
+export async function listMyAssignedProjects(
+	targetOrganizationId?: string | null,
+): Promise<Array<{ id: string; projectCode: string; name: string }>> {
+	const { session, organizationId } = await requireConcreteOrgScope(
+		targetOrganizationId,
+		"timesheets.own.manage",
+	);
+	const emp = await findActiveEmployeeByUserId(organizationId, session.user.id);
+	if (!emp) {
+		return [];
+	}
+	return listAssignedProjectsForEmployee(organizationId, emp.id);
+}
+
+export async function saveTimesheetDraft(
+	input: SaveTimesheetDraftInput,
+): Promise<TimesheetWithEntries> {
+	const { session, organizationId } = await requireConcreteOrgScope(
+		input.organizationId,
+		"timesheets.own.manage",
+	);
+	const emp = await findActiveEmployeeByUserId(organizationId, session.user.id);
+	if (!emp) {
+		throw new TimesheetError(
+			"EMPLOYEE_PROFILE_REQUIRED",
+			"An active employee profile is required to log timesheets.",
+		);
+	}
+
+	let isNew = true;
+	let timesheetId: string = crypto.randomUUID();
+	if (input.timesheetId) {
+		const existing = await findActiveTimesheetById(
+			organizationId,
+			input.timesheetId,
+		);
+		if (!existing || existing.employeeId !== emp.id) {
+			throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+		}
+		if (existing.status !== "DRAFT" && existing.status !== "REJECTED") {
+			throw new TimesheetError(
+				"INVALID_STATUS_TRANSITION",
+				`Timesheets in '${existing.status}' status cannot be edited.`,
+			);
+		}
+		isNew = false;
+		timesheetId = existing.id;
+	}
+
+	if (input.entries.length > 0) {
+		const assigned = await listAssignedProjectsForEmployee(
+			organizationId,
+			emp.id,
+		);
+		const assignedIds = new Set(assigned.map((p) => p.id));
+		for (const entry of input.entries) {
+			if (!assignedIds.has(entry.projectId)) {
+				throw new TimesheetError(
+					"UNASSIGNED_PROJECT",
+					"You can only log time against projects assigned to you in your organization.",
+				);
+			}
+		}
+	}
+
+	const computedEntries = input.entries.map((entry) => ({
+		...entry,
+		durationMinutes: computeDurationMinutes(entry.fromTime, entry.toTime),
+	}));
+	const totalMinutes = computedEntries.reduce(
+		(sum, entry) => sum + entry.durationMinutes,
+		0,
+	);
+
+	return upsertTimesheetWithEntries({
+		id: timesheetId,
+		isNew,
+		organizationId,
+		employeeId: emp.id,
+		periodStart: input.periodStart,
+		periodEnd: input.periodEnd,
+		notes: input.notes ?? null,
+		totalMinutes,
+		entries: computedEntries,
+	});
+}
+
+export async function submitTimesheet(
+	timesheetId: string,
+	targetOrganizationId?: string | null,
+): Promise<TimesheetWithEntries> {
+	const { session, organizationId } = await requireConcreteOrgScope(
+		targetOrganizationId,
+		"timesheets.own.manage",
+	);
+	const emp = await findActiveEmployeeByUserId(organizationId, session.user.id);
+	if (!emp) {
+		throw new TimesheetError(
+			"EMPLOYEE_PROFILE_REQUIRED",
+			"An active employee profile is required to submit timesheets.",
+		);
+	}
+
+	const existing = await findActiveTimesheetById(organizationId, timesheetId);
+	if (!existing || existing.employeeId !== emp.id) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+	}
+	if (existing.status !== "DRAFT" && existing.status !== "REJECTED") {
+		throw new TimesheetError(
+			"INVALID_STATUS_TRANSITION",
+			`Only DRAFT or REJECTED timesheets can be submitted.`,
+		);
+	}
+	if (existing.entries.length === 0) {
+		throw new TimesheetError(
+			"EMPTY_TIMESHEET",
+			"Add at least one timesheet entry before submitting.",
+		);
+	}
+
+	const updated = await updateTimesheetStatus(organizationId, existing.id, {
+		status: "SUBMITTED",
+		submittedAt: new Date(),
+		rejectionReason: null,
+	});
+	if (!updated) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+	}
+
+	await recordAuditLog({
+		actorId: session.user.id,
+		action: "timesheet.submitted",
+		resource: "timesheet",
+		resourceId: updated.id,
+		metadata: {
+			organizationId,
+			periodStart: updated.periodStart,
+			periodEnd: updated.periodEnd,
+			totalMinutes: updated.totalMinutes,
+		},
+	});
+
+	return updated;
+}
+
+export async function listReviewQueueTimesheets(
+	targetOrganizationId?: string | null,
+): Promise<TimesheetWithEntries[]> {
+	const { organizationId } = await requireConcreteOrgScope(
+		targetOrganizationId,
+		"timesheets.review",
+	);
+	return listSubmittedTimesheetsForOrg(organizationId);
+}
+
+export async function reviewTimesheet(
+	input: ReviewTimesheetInput,
+): Promise<TimesheetWithEntries> {
+	const { session, organizationId, isSuperAdmin } =
+		await requireConcreteOrgScope(input.organizationId);
+
+	const existing = await findActiveTimesheetById(
+		organizationId,
+		input.timesheetId,
+	);
+	if (!existing) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+	}
+	if (existing.status !== "SUBMITTED") {
+		throw new TimesheetError(
+			"INVALID_STATUS_TRANSITION",
+			"Only SUBMITTED timesheets can be reviewed.",
+		);
+	}
+
+	const owner = await findActiveEmployeeById(
+		organizationId,
+		existing.employeeId,
+	);
+	if (!owner) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet owner not found.");
+	}
+
+	// Self-approval is strictly blocked for non-SUPER_ADMIN callers
+	if (!isSuperAdmin && owner.userId === session.user.id) {
+		throw new AuthError("SELF_APPROVAL_BLOCKED", 403);
+	}
+
+	// Verify reviewer authority: SUPER_ADMIN, org ADMIN, direct manager, or higher-ranked approving role
+	if (!isSuperAdmin && session.user.role !== "ADMIN") {
+		const reviewerEmp = await findActiveEmployeeByUserId(
+			organizationId,
+			session.user.id,
+		);
+		if (!reviewerEmp) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const isDirectManager = owner.managerEmployeeId === reviewerEmp.id;
+		let hasHigherApprovingRole = false;
+		if (!isDirectManager) {
+			const [reviewerRole, ownerRole] = await Promise.all([
+				findEmployeeRoleById(organizationId, reviewerEmp.employeeRoleId),
+				findEmployeeRoleById(organizationId, owner.employeeRoleId),
+			]);
+			if (
+				reviewerRole?.canApproveTimesheets &&
+				ownerRole &&
+				reviewerRole.hierarchyLevel < ownerRole.hierarchyLevel
+			) {
+				hasHigherApprovingRole = true;
+			}
+		}
+		if (!isDirectManager && !hasHigherApprovingRole) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+	}
+
+	const updated = await updateTimesheetStatus(organizationId, existing.id, {
+		status: input.decision,
+		reviewedByUserId: session.user.id,
+		reviewedAt: new Date(),
+		rejectionReason:
+			input.decision === "REJECTED" ? (input.rejectionReason ?? null) : null,
+	});
+	if (!updated) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+	}
+
+	await recordAuditLog({
+		actorId: session.user.id,
+		action:
+			input.decision === "APPROVED"
+				? "timesheet.approved"
+				: "timesheet.rejected",
+		resource: "timesheet",
+		resourceId: updated.id,
+		metadata: {
+			organizationId,
+			employeeId: updated.employeeId,
+			totalMinutes: updated.totalMinutes,
+		},
+	});
+
+	return updated;
+}

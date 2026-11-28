@@ -1,0 +1,33 @@
+{
+	"title": "Organizations",
+	"addOrganization": "Add Organization",
+	"empty": "No organizations found.",
+	"fields": {
+		"name": "Organization Name",
+		"slug": "Slug",
+		"industry": "Industry",
+		"contactEmail": "Contact Email",
+		"contactPhone": "Contact Phone",
+		"website": "Website",
+		"address": "Address",
+		"timezone": "Timezone",
+		"status": "Status"
+	},
+	"status": {
+		"ACTIVE": "Active",
+		"SUSPENDED": "Suspended",
+		"ARCHIVED": "Archived"
+	},
+	"actions": {
+		"create": "Create Organization",
+		"save": "Save Changes",
+		"cancel": "Cancel",
+		"delete": "Delete"
+	},
+	"toast": {
+		"created": "Organization created",
+		"updated": "Organization updated",
+		"deleted": "Organization moved to Trash",
+		"error": "Failed to save organization"
+	}
+}

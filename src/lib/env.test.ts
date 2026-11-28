@@ -66,6 +66,24 @@ describe("getServerEnv — ADMINISTRATOR_EMAIL", () => {
 		expect(blankEnv.ROLLBAR_SERVER_TOKEN).toBeUndefined();
 		expect(blankEnv.ROLLBAR_ENVIRONMENT).toBeUndefined();
 	});
+
+	it("validates EMPLOYEE_ENCRYPTION_KEYS and EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID when configured", () => {
+		const validKey = Buffer.alloc(32, 7).toString("base64");
+		process.env.EMPLOYEE_ENCRYPTION_KEYS = `k1:${validKey}`;
+		process.env.EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID = "k1";
+		const env = getServerEnv();
+		expect(env.EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID).toBe("k1");
+
+		resetServerEnvCache();
+		process.env.EMPLOYEE_ENCRYPTION_KEYS = "k1:shortkey";
+		process.env.EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID = "k1";
+		expect(() => getServerEnv()).toThrow(/32 bytes/);
+
+		resetServerEnvCache();
+		process.env.EMPLOYEE_ENCRYPTION_KEYS = `k1:${validKey}`;
+		process.env.EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID = "k2";
+		expect(() => getServerEnv()).toThrow(/EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID/);
+	});
 });
 
 describe("getServerEnv — ADR-002 authentication environment variables", () => {

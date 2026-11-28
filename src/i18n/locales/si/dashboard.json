@@ -1,6 +1,9 @@
 {
 	"nav": {
 		"overview": "සාරාංශය",
+		"organizations": "ආයතන",
+		"employees": "සේවකයින්",
+		"timesheets": "කාල සටහන්",
 		"openMenu": "මෙනුව විවෘත කරන්න",
 		"collapseSidebar": "පැති තීරුව හකුළන්න",
 		"expandSidebar": "පැති තීරුව පුළුල් කරන්න"
