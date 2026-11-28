@@ -15,6 +15,7 @@ export const PERMISSION_GROUPS = [
 	"dashboard",
 	"organizations",
 	"employees",
+	"projects",
 	"timesheets",
 	"users",
 	"account",
@@ -82,6 +83,19 @@ export const FEATURE_PERMISSION_REGISTRY = [
 		key: "employees.roles.manage",
 		group: "employees",
 		parentKey: "employees.list.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
+
+	// Projects (ADR-019)
+	{
+		key: "projects.view",
+		group: "projects",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: true },
+	},
+	{
+		key: "projects.manage",
+		group: "projects",
+		parentKey: "projects.view",
 		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
 	},
 
