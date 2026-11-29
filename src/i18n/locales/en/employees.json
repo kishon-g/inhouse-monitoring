@@ -1,9 +1,14 @@
 {
-	"title": "Employees",
+	"title": "All Employees",
 	"addEmployee": "Add Employee",
 	"rolesTitle": "Employee Roles",
 	"addRole": "Add Role",
 	"empty": "No employees found.",
+	"emptyDescription": "Add your first employee to start tracking roles, timesheets, and projects.",
+	"emptyFiltered": "No employees match your search or filters.",
+	"emptyFilteredDescription": "Try adjusting your search query or clearing active filters.",
+	"clearFilters": "Clear filters",
+	"searchPlaceholder": "Search employees by ID, name, email, phone, role...",
 	"sections": {
 		"identity": "Identity & Account",
 		"contact": "Contact & Emergency",
@@ -43,11 +48,123 @@
 	"actions": {
 		"next": "Next",
 		"submit": "Save Employee",
+		"saveChanges": "Save Changes",
 		"cancel": "Cancel",
-		"createRole": "Create Role"
+		"back": "Back",
+		"edit": "Edit",
+		"view": "View",
+		"delete": "Delete",
+		"deleteCount": "Delete ({count})",
+		"createRole": "Create Role",
+		"clearSearch": "Clear search",
+		"rowActions": "Row actions",
+		"selectAll": "Select all rows",
+		"selectRow": "Select row"
+	},
+	"columns": {
+		"select": "Select",
+		"actions": "Actions",
+		"employeeCode": "Employee ID",
+		"employee": "Employee",
+		"organizationName": "Organization",
+		"workEmail": "Work Email",
+		"primaryPhone": "Primary Phone",
+		"employeeRoleName": "Employee Role",
+		"systemRole": "System Role",
+		"department": "Department",
+		"jobTitle": "Job Title",
+		"managerFullName": "Reporting Manager",
+		"employmentType": "Employment Type",
+		"workMode": "Work Mode",
+		"employmentStatus": "Status",
+		"hireDate": "Hire Date",
+		"workLocation": "Work Location",
+		"weeklyHoursTarget": "Weekly Hours",
+		"attachmentCount": "Documents",
+		"createdAt": "Created At",
+		"updatedAt": "Modified At"
+	},
+	"filters": {
+		"title": "Filters",
+		"tooltip": "Filters",
+		"clearAll": "Clear all",
+		"apply": "Apply Filters",
+		"searchOrganizations": "Search organizations...",
+		"noOptions": "No options available",
+		"groups": {
+			"organization": "Organization",
+			"employeeRole": "Employee Role",
+			"department": "Department",
+			"employmentStatus": "Employment Status",
+			"employmentType": "Employment Type",
+			"workMode": "Work Mode",
+			"systemRole": "System Role"
+		}
+	},
+	"customColumns": {
+		"button": "Custom Columns",
+		"title": "Custom Columns",
+		"description": "Drag to reorder columns or toggle visibility.",
+		"reset": "Reset",
+		"apply": "Apply",
+		"lockedHint": "Locked",
+		"minOneWarning": "At least one data column must remain visible."
+	},
+	"documents": {
+		"title": "Employee Documents",
+		"singleFile": "1 File",
+		"multipleFiles": "{count} Files",
+		"openDrawer": "Preview documents",
+		"empty": "No documents uploaded for this employee.",
+		"download": "Download",
+		"fullscreen": "Fullscreen",
+		"close": "Close"
+	},
+	"pagination": {
+		"range": "{from} - {to} of {total} rows",
+		"emptyRange": "0 of 0 rows",
+		"pageOf": "Page {page} of {totalPages}",
+		"rowsPerPage": "Rows per page",
+		"previous": "Previous",
+		"next": "Next"
+	},
+	"deleteDialog": {
+		"singleTitle": "Delete Employee",
+		"singleDescription": "Move {name} ({code}) to Trash? Soft-deleted records are retained for 30 days.",
+		"bulkTitle": "Delete Selected Employees",
+		"bulkDescription": "Move {count} selected employees to Trash? Soft-deleted records are retained for 30 days.",
+		"confirm": "Delete"
+	},
+	"enums": {
+		"employmentType": {
+			"FULL_TIME": "Full Time",
+			"PART_TIME": "Part Time",
+			"CONTRACT": "Contract",
+			"INTERN": "Intern",
+			"FREELANCE": "Freelance"
+		},
+		"workMode": {
+			"ONSITE": "Onsite",
+			"REMOTE": "Remote",
+			"HYBRID": "Hybrid"
+		},
+		"employmentStatus": {
+			"ACTIVE": "Active",
+			"PROBATION": "Probation",
+			"ON_LEAVE": "On Leave",
+			"SUSPENDED": "Suspended",
+			"TERMINATED": "Terminated"
+		},
+		"systemRole": {
+			"ADMIN": "ADMIN",
+			"USER": "USER"
+		}
 	},
 	"toast": {
 		"created": "Employee saved",
+		"updated": "Employee updated",
+		"deleted": "Employee moved to Trash",
+		"bulkDeleted": "{count} employees moved to Trash",
 		"roleCreated": "Employee role created",
 		"error": "Failed to save employee"
 	}
