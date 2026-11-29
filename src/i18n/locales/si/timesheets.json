@@ -4,8 +4,6 @@
 	"reviewQueue": "අනුමත කිරීම්",
 	"empty": "තවමත් කාල සටහන් නොමැත.",
 	"fields": {
-		"periodStart": "ආරම්භක දිනය",
-		"periodEnd": "අවසන් දිනය",
 		"workDate": "දිනය",
 		"fromTime": "ආරම්භක වේලාව",
 		"toTime": "අවසන් වේලාව",

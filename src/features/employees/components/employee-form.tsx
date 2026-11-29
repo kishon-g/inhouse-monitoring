@@ -10,6 +10,7 @@ import {
 	AccordionTrigger,
 } from "#/components/ui/accordion";
 import { Button } from "#/components/ui/button";
+import { DatePicker } from "#/components/ui/date-picker.tsx";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import {
@@ -281,11 +282,11 @@ export function EmployeeForm({
 								</div>
 								<div className="space-y-1.5">
 									<Label htmlFor="emp-dob">{t("fields.dateOfBirth")}</Label>
-									<Input
+									<DatePicker
 										id="emp-dob"
-										type="date"
 										value={dateOfBirth}
-										onChange={(e) => setDateOfBirth(e.target.value)}
+										onChange={setDateOfBirth}
+										clearable
 										disabled={isReadOnly}
 									/>
 								</div>
@@ -437,13 +438,11 @@ export function EmployeeForm({
 								</div>
 								<div className="space-y-1.5">
 									<Label htmlFor="emp-hire">{t("fields.hireDate")}</Label>
-									<Input
+									<DatePicker
 										id="emp-hire"
-										type="date"
 										value={hireDate}
-										onChange={(e) => setHireDate(e.target.value)}
+										onChange={setHireDate}
 										disabled={isReadOnly}
-										required
 									/>
 								</div>
 								<div className="space-y-1.5">

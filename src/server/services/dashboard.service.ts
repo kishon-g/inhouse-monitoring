@@ -6,10 +6,12 @@ import {
 	requirePermission,
 } from "#/server/auth/guards";
 import {
+	type DashboardOrganizationOption,
 	type EmployeeChartsData,
 	type EmployeeSummaryData,
 	type OrgAdminChartsData,
 	type OrgAdminSummaryData,
+	queryDashboardOrganizations,
 	queryEmployeeDashboard,
 	queryOrgAdminCharts,
 	queryOrgAdminSummary,
@@ -45,6 +47,16 @@ export async function getDashboardContext(): Promise<DashboardContext> {
 		organizationId: orgId,
 		hasEmployeeProfile,
 	};
+}
+
+export async function listDashboardOrganizations(): Promise<
+	DashboardOrganizationOption[]
+> {
+	const session = await requirePermission("dashboard.overview.view");
+	if (session.user.role !== "SUPER_ADMIN") {
+		throw new AuthError("FORBIDDEN_PERMISSION", 403);
+	}
+	return queryDashboardOrganizations();
 }
 
 export async function getSuperAdminSummary(

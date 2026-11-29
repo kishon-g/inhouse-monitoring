@@ -675,7 +675,7 @@ export const timesheet = pgTable(
 			.notNull(),
 	},
 	(table) => [
-		uniqueIndex("timesheet_org_emp_period_uidx").on(
+		index("timesheet_org_emp_period_idx").on(
 			table.organizationId,
 			table.employeeId,
 			table.periodStart,

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
+import { DatePicker } from "#/components/ui/date-picker.tsx";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import {
@@ -155,23 +156,15 @@ function NewProjectPage() {
 						</div>
 						<div className="space-y-1.5">
 							<Label htmlFor="prj-start">{t("fields.startDate")}</Label>
-							<Input
+							<DatePicker
 								id="prj-start"
-								type="date"
 								value={startDate}
-								onChange={(e) => setStartDate(e.target.value)}
-								required
+								onChange={setStartDate}
 							/>
 						</div>
 						<div className="space-y-1.5">
 							<Label htmlFor="prj-end">{t("fields.endDate")}</Label>
-							<Input
-								id="prj-end"
-								type="date"
-								value={endDate}
-								onChange={(e) => setEndDate(e.target.value)}
-								required
-							/>
+							<DatePicker id="prj-end" value={endDate} onChange={setEndDate} />
 						</div>
 						<div className="space-y-1.5">
 							<Label>{t("fields.status")}</Label>

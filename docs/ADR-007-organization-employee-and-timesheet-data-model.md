@@ -128,16 +128,16 @@ To keep security boundaries clean, **Inhouse Monitoring** separates two role con
 ### 2.4 Timesheet Submission Form (Employees & Admin-Employees)
 | Field | Key | Type / Format | Validation Rules | Optionality |
 |---|---|---|---|---|
-| Period Start | `periodStart` | `date` (`YYYY-MM-DD`) | Valid date (typically Monday of week); unique `(organization_id, employee_id, period_start, period_end)` | **Required** |
-| Period End | `periodEnd` | `date` (`YYYY-MM-DD`) | Must be `>= periodStart` (max 31-day span) | **Required** |
 | Timesheet Notes | `notes` | `text` | Max **500** chars | Optional |
 | Entries (Repeatable Rows) | `entries[]` | Array of daily entries | At least **1** entry required before submitting (`SUBMITTED`) | **Required on submit** |
-| ↳ Date | `workDate` | `date` (`YYYY-MM-DD`) | Must fall within `[periodStart, periodEnd]` | **Required** |
+| ↳ Date | `workDate` | `date` (`YYYY-MM-DD`) | Any valid date; no enclosing period is entered by the user | **Required** |
 | ↳ From Time | `fromTime` | `text` (`HH:mm`) | Valid 24h clock time (`00:00`–`23:59`) | **Required** |
 | ↳ To Time | `toTime` | `text` (`HH:mm`) | Valid 24h clock time (`00:01`–`23:59`); must be strictly `> fromTime`; non-overlapping with other entries on the same `workDate` | **Required** |
 | ↳ Project | `projectId` | `fk` → `project.id` | Must be an active project in the employee's organization to which the employee is assigned (`ADR-019`) | **Required** |
 | ↳ Type of Work | `workType` | `enum` / `text` | Structured work type (e.g., `DEVELOPMENT`, `QA`, `DESIGN`, `MEETING`, `SUPPORT`, `DOCUMENTATION`, `GENERIC`, `OTHER`) | **Required** |
 | ↳ Description | `description` | `text` | Min **2**, Max **1000** chars; trimmed | **Required** |
+
+> **No user-entered period (amended):** The `Period Start` / `Period End` inputs were removed from the Timesheet form. A timesheet is defined solely by its entries. The server derives `timesheet.period_start` / `period_end` as `MIN` / `MAX` of the entries' `work_date` on every save (falling back to the current date when a draft has no entries) purely for ordering, display, and reporting. Multiple timesheets per employee MAY cover overlapping or identical date ranges.
 
 > **Derived Duration:** `duration_minutes` is computed server-side from `toTime - fromTime` (and summed into `timesheet.total_minutes`), ensuring total logged duration per employee per day never exceeds `1440` minutes.
 
@@ -207,8 +207,8 @@ Add nullable organization binding to the existing Better Auth `user` table:
 - `id` (`text`, primary key)
 - `organization_id` (`text`, not null, FK → `organization.id`, `onDelete: "cascade"`, indexed)
 - `employee_id` (`text`, not null, FK → `employee.id`, `onDelete: "cascade"`, indexed)
-- `period_start` (`date`, not null)
-- `period_end` (`date`, not null)
+- `period_start` (`date`, not null) — **server-derived** `MIN(timesheet_entry.work_date)`; not user input
+- `period_end` (`date`, not null) — **server-derived** `MAX(timesheet_entry.work_date)`; not user input
 - `status` (`timesheet_status` pgEnum: `DRAFT`, `SUBMITTED`, `APPROVED`, `REJECTED`, default `"DRAFT"`)
 - `total_minutes` (`integer`, not null, default `0`)
 - `notes` (`text`, nullable)
@@ -217,7 +217,7 @@ Add nullable organization binding to the existing Better Auth `user` table:
 - `reviewed_at` (`timestamp`, nullable)
 - `rejection_reason` (`text`, nullable)
 - `created_at` (`timestamp`), `updated_at` (`timestamp`)
-- **Unique Index:** `(organization_id, employee_id, period_start, period_end)`
+- **Index:** `(organization_id, employee_id, period_start, period_end)` (non-unique; the former unique constraint was dropped when user-entered periods were removed)
 - **Composite Index:** `(organization_id, status, period_start)`
 
 ### 3.7 `timesheet_entry` Table

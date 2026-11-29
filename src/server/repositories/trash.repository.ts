@@ -608,22 +608,6 @@ export async function restoreTimesheetInDb(
 			.limit(1);
 		if (!emp) return { ok: false, reason: "RESTORE_PARENT_INACTIVE" };
 
-		const [periodDup] = await tx
-			.select({ id: timesheet.id })
-			.from(timesheet)
-			.where(
-				and(
-					eq(timesheet.organizationId, target.organizationId),
-					eq(timesheet.employeeId, target.employeeId),
-					eq(timesheet.periodStart, target.periodStart),
-					eq(timesheet.periodEnd, target.periodEnd),
-					isNull(timesheet.deletedAt),
-					ne(timesheet.id, target.id),
-				),
-			)
-			.limit(1);
-		if (periodDup) return { ok: false, reason: "RESTORE_CONFLICT_PERIOD" };
-
 		await tx
 			.update(timesheet)
 			.set({ deletedAt: null, deletedBy: null })

@@ -5,11 +5,11 @@ TBD - created by archiving change org-employee-timesheet-model. Update Purpose a
 
 ## Requirements
 
-### Requirement: Period-Based Timesheet and Required Daily Entry Fields
-Employees (including `ADMIN` accounts linked to an `employee` profile) SHALL create period-based `timesheet` records (`period_start`, `period_end`, `status`, `total_minutes`, soft-delete fields) containing `timesheet_entry` rows where all 6 fields (`work_date`, `from_time`, `to_time`, `project_id`, `work_type`, `description`) are required and `duration_minutes` is derived server-side from `to_time - from_time`.
+### Requirement: Timesheet and Required Daily Entry Fields
+Employees (including `ADMIN` accounts linked to an `employee` profile) SHALL create `timesheet` records (`status`, `total_minutes`, soft-delete fields; no user-entered period — `period_start`/`period_end` are server-derived from the min/max entry `work_date`) containing `timesheet_entry` rows where all 6 fields (`work_date`, `from_time`, `to_time`, `project_id`, `work_type`, `description`) are required and `duration_minutes` is derived server-side from `to_time - from_time`.
 
 #### Scenario: Employee logs valid daily timesheet entries
-- **WHEN** an authenticated employee adds a `timesheet_entry` with `work_date` inside `[period_start, period_end]`, `to_time > from_time`, an assigned same-organization `project_id`, a valid `work_type`, and a non-empty `description`
+- **WHEN** an authenticated employee adds a `timesheet_entry` with any valid `work_date`, `to_time > from_time`, an assigned same-organization `project_id`, a valid `work_type`, and a non-empty `description`
 - **THEN** the server computes `duration_minutes`, stores the entry scoped to `session.user.organizationId`, and updates `timesheet.total_minutes` transactionally
 
 #### Scenario: Invalid time range, overlap, or missing required field is rejected
