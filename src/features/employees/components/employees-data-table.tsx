@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ConfirmActionDialog } from "#/components/shared/confirm-action-dialog";
+import { DeleteWithTrashDialog } from "#/components/shared/delete-with-trash-dialog";
 import {
 	ExportDropdownButton,
 	ExportSubMenu,
@@ -253,9 +253,13 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 	});
 
 	const deleteSingleMutation = useMutation({
-		mutationFn: (emp: EmployeeTableItem) =>
+		mutationFn: (vars: { emp: EmployeeTableItem; permanent: boolean }) =>
 			deleteEmployeeFn({
-				data: { id: emp.id, organizationId: emp.organizationId },
+				data: {
+					id: vars.emp.id,
+					organizationId: vars.emp.organizationId,
+					permanent: vars.permanent,
+				},
 			}),
 		onSuccess: () => {
 			toast.success(t("toast.deleted"));
@@ -271,7 +275,8 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 	});
 
 	const deleteBulkMutation = useMutation({
-		mutationFn: (ids: string[]) => deleteEmployeesBulkFn({ data: { ids } }),
+		mutationFn: (vars: { ids: string[]; permanent: boolean }) =>
+			deleteEmployeesBulkFn({ data: vars }),
 		onSuccess: (res) => {
 			toast.success(
 				t("toast.bulkDeleted").replace("{count}", String(res.deletedCount)),
@@ -944,47 +949,33 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 				}}
 			/>
 
-			<ConfirmActionDialog
+			<DeleteWithTrashDialog
 				open={Boolean(deleteTarget)}
 				onOpenChange={(open) => {
 					if (!open) setDeleteTarget(null);
 				}}
 				title={t("deleteDialog.singleTitle")}
-				description={
+				itemLabel={
 					deleteTarget
-						? t("deleteDialog.singleDescription")
-								.replace(
-									"{name}",
-									`${deleteTarget.firstName} ${deleteTarget.lastName}`.trim(),
-								)
-								.replace("{code}", deleteTarget.employeeCode)
-						: ""
+						? `${deleteTarget.firstName} ${deleteTarget.lastName}`.trim()
+						: undefined
 				}
-				confirmLabel={t("deleteDialog.confirm")}
-				cancelLabel={t("actions.cancel")}
-				confirmVariant="destructive"
 				loading={deleteSingleMutation.isPending}
-				onConfirm={() => {
+				onConfirm={(permanent) => {
 					if (deleteTarget) {
-						deleteSingleMutation.mutate(deleteTarget);
+						deleteSingleMutation.mutate({ emp: deleteTarget, permanent });
 					}
 				}}
 			/>
 
-			<ConfirmActionDialog
+			<DeleteWithTrashDialog
 				open={bulkDeleteOpen}
 				onOpenChange={setBulkDeleteOpen}
 				title={t("deleteDialog.bulkTitle")}
-				description={t("deleteDialog.bulkDescription").replace(
-					"{count}",
-					String(selectedIds.length),
-				)}
-				confirmLabel={t("deleteDialog.confirm")}
-				cancelLabel={t("actions.cancel")}
-				confirmVariant="destructive"
+				count={selectedIds.length}
 				loading={deleteBulkMutation.isPending}
-				onConfirm={() => {
-					deleteBulkMutation.mutate(selectedIds);
+				onConfirm={(permanent) => {
+					deleteBulkMutation.mutate({ ids: selectedIds, permanent });
 				}}
 			/>
 		</div>

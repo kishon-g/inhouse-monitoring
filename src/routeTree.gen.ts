@@ -18,6 +18,7 @@ import { Route as AppEmployeesRouteImport } from './routes/_app/employees'
 import { Route as AppOrganizationsRouteImport } from './routes/_app/organizations'
 import { Route as AppProjectsRouteImport } from './routes/_app/projects'
 import { Route as AppTimesheetsRouteImport } from './routes/_app/timesheets'
+import { Route as AppTrashRouteImport } from './routes/_app/trash'
 import { Route as AuthChangePasswordRouteImport } from './routes/_auth/change-password'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
@@ -35,6 +36,7 @@ import { Route as SettingsSettingsDangerZoneRouteImport } from './routes/_settin
 import { Route as SettingsSettingsProfileRouteImport } from './routes/_settings/settings.profile'
 import { Route as SettingsSettingsSecurityRouteImport } from './routes/_settings/settings.security'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiCronPurgeTrashRouteImport } from './routes/api/cron.purge-trash'
 import { Route as AuthAuthChallengeIndexRouteImport } from './routes/_auth/auth.challenge.index'
 import { Route as AuthAuthChallengeAuthenticatorRouteImport } from './routes/_auth/auth.challenge.authenticator'
 import { Route as AuthAuthChallengeBackupCodeRouteImport } from './routes/_auth/auth.challenge.backup-code'
@@ -81,6 +83,11 @@ const AppProjectsRoute = AppProjectsRouteImport.update({
 const AppTimesheetsRoute = AppTimesheetsRouteImport.update({
   id: '/timesheets',
   path: '/timesheets',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTrashRoute = AppTrashRouteImport.update({
+  id: '/trash',
+  path: '/trash',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthChangePasswordRoute = AuthChangePasswordRouteImport.update({
@@ -172,6 +179,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronPurgeTrashRoute = ApiCronPurgeTrashRouteImport.update({
+  id: '/api/cron/purge-trash',
+  path: '/api/cron/purge-trash',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthAuthChallengeIndexRoute = AuthAuthChallengeIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -208,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/organizations': typeof AppOrganizationsRoute
   '/projects': typeof AppProjectsRouteWithChildren
   '/timesheets': typeof AppTimesheetsRoute
+  '/trash': typeof AppTrashRoute
   '/change-password': typeof AuthChangePasswordRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -223,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsSettingsProfileRoute
   '/settings/security': typeof SettingsSettingsSecurityRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/purge-trash': typeof ApiCronPurgeTrashRoute
   '/employees/': typeof AppEmployeesIndexRoute
   '/settings/': typeof SettingsSettingsIndexRoute
   '/auth/challenge/authenticator': typeof AuthAuthChallengeAuthenticatorRoute
@@ -237,6 +251,7 @@ export interface FileRoutesByTo {
   '/organizations': typeof AppOrganizationsRoute
   '/projects': typeof AppProjectsRouteWithChildren
   '/timesheets': typeof AppTimesheetsRoute
+  '/trash': typeof AppTrashRoute
   '/change-password': typeof AuthChangePasswordRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
@@ -251,6 +266,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof SettingsSettingsProfileRoute
   '/settings/security': typeof SettingsSettingsSecurityRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/purge-trash': typeof ApiCronPurgeTrashRoute
   '/employees': typeof AppEmployeesIndexRoute
   '/settings': typeof SettingsSettingsIndexRoute
   '/auth/challenge/authenticator': typeof AuthAuthChallengeAuthenticatorRoute
@@ -270,6 +286,7 @@ export interface FileRoutesById {
   '/_app/organizations': typeof AppOrganizationsRoute
   '/_app/projects': typeof AppProjectsRouteWithChildren
   '/_app/timesheets': typeof AppTimesheetsRoute
+  '/_app/trash': typeof AppTrashRoute
   '/_auth/change-password': typeof AuthChangePasswordRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
@@ -285,6 +302,7 @@ export interface FileRoutesById {
   '/_settings/settings/profile': typeof SettingsSettingsProfileRoute
   '/_settings/settings/security': typeof SettingsSettingsSecurityRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/purge-trash': typeof ApiCronPurgeTrashRoute
   '/_app/employees/': typeof AppEmployeesIndexRoute
   '/_settings/settings/': typeof SettingsSettingsIndexRoute
   '/_auth/auth/challenge/authenticator': typeof AuthAuthChallengeAuthenticatorRoute
@@ -302,6 +320,7 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/projects'
     | '/timesheets'
+    | '/trash'
     | '/change-password'
     | '/forgot-password'
     | '/login'
@@ -317,6 +336,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/security'
     | '/api/auth/$'
+    | '/api/cron/purge-trash'
     | '/employees/'
     | '/settings/'
     | '/auth/challenge/authenticator'
@@ -331,6 +351,7 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/projects'
     | '/timesheets'
+    | '/trash'
     | '/change-password'
     | '/forgot-password'
     | '/login'
@@ -345,6 +366,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/security'
     | '/api/auth/$'
+    | '/api/cron/purge-trash'
     | '/employees'
     | '/settings'
     | '/auth/challenge/authenticator'
@@ -363,6 +385,7 @@ export interface FileRouteTypes {
     | '/_app/organizations'
     | '/_app/projects'
     | '/_app/timesheets'
+    | '/_app/trash'
     | '/_auth/change-password'
     | '/_auth/forgot-password'
     | '/_auth/login'
@@ -378,6 +401,7 @@ export interface FileRouteTypes {
     | '/_settings/settings/profile'
     | '/_settings/settings/security'
     | '/api/auth/$'
+    | '/api/cron/purge-trash'
     | '/_app/employees/'
     | '/_settings/settings/'
     | '/_auth/auth/challenge/authenticator'
@@ -393,6 +417,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   SettingsRoute: typeof SettingsRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCronPurgeTrashRoute: typeof ApiCronPurgeTrashRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -458,6 +483,13 @@ declare module '@tanstack/react-router' {
       path: '/timesheets'
       fullPath: '/timesheets'
       preLoaderRoute: typeof AppTimesheetsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/trash': {
+      id: '/_app/trash'
+      path: '/trash'
+      fullPath: '/trash'
+      preLoaderRoute: typeof AppTrashRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/change-password': {
@@ -579,6 +611,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/purge-trash': {
+      id: '/api/cron/purge-trash'
+      path: '/api/cron/purge-trash'
+      fullPath: '/api/cron/purge-trash'
+      preLoaderRoute: typeof ApiCronPurgeTrashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth/auth/challenge/': {
       id: '/_auth/auth/challenge/'
       path: '/'
@@ -651,6 +690,7 @@ interface AppRouteChildren {
   AppOrganizationsRoute: typeof AppOrganizationsRoute
   AppProjectsRoute: typeof AppProjectsRouteWithChildren
   AppTimesheetsRoute: typeof AppTimesheetsRoute
+  AppTrashRoute: typeof AppTrashRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -659,6 +699,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOrganizationsRoute: AppOrganizationsRoute,
   AppProjectsRoute: AppProjectsRouteWithChildren,
   AppTimesheetsRoute: AppTimesheetsRoute,
+  AppTrashRoute: AppTrashRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -730,6 +771,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   SettingsRoute: SettingsRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCronPurgeTrashRoute: ApiCronPurgeTrashRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

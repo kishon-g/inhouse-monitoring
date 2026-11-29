@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FolderKanban, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { DeleteWithTrashDialog } from "#/components/shared/delete-with-trash-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { usePermissions } from "#/features/permissions/context";
@@ -23,10 +25,17 @@ function ProjectsPage() {
 		queryFn: () => listProjectsFn({ data: {} }),
 	});
 
+	const [deleteTarget, setDeleteTarget] = useState<{
+		id: string;
+		name: string;
+	} | null>(null);
+
 	const deleteMutation = useMutation({
-		mutationFn: (id: string) => deleteProjectFn({ data: { id } }),
+		mutationFn: (vars: { id: string; permanent: boolean }) =>
+			deleteProjectFn({ data: vars }),
 		onSuccess: () => {
 			toast.success(t("toast.deleted"));
+			setDeleteTarget(null);
 			void queryClient.invalidateQueries({ queryKey: ["projects"] });
 		},
 		onError: () => toast.error(t("toast.error")),
@@ -88,7 +97,9 @@ function ProjectsPage() {
 									variant="ghost"
 									size="icon"
 									aria-label={t("actions.delete")}
-									onClick={() => deleteMutation.mutate(project.id)}
+									onClick={() =>
+										setDeleteTarget({ id: project.id, name: project.name })
+									}
 									disabled={deleteMutation.isPending}
 								>
 									<Trash2 className="size-4 text-destructive" />
@@ -98,6 +109,21 @@ function ProjectsPage() {
 					))}
 				</div>
 			)}
+
+			<DeleteWithTrashDialog
+				open={Boolean(deleteTarget)}
+				onOpenChange={(open) => {
+					if (!open) setDeleteTarget(null);
+				}}
+				title={t("actions.delete")}
+				itemLabel={deleteTarget?.name}
+				loading={deleteMutation.isPending}
+				onConfirm={(permanent) => {
+					if (deleteTarget) {
+						deleteMutation.mutate({ id: deleteTarget.id, permanent });
+					}
+				}}
+			/>
 		</div>
 	);
 }

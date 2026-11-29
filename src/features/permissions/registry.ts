@@ -21,6 +21,7 @@ export const PERMISSION_GROUPS = [
 	"account",
 	"accessControl",
 	"audit",
+	"trash",
 ] as const;
 
 export type PermissionGroupId = (typeof PERMISSION_GROUPS)[number];
@@ -247,6 +248,34 @@ export const FEATURE_PERMISSION_REGISTRY = [
 		locks: {
 			SUPER_ADMIN: "LOCKED_ON",
 			USER: "LOCKED_OFF",
+		},
+	},
+
+	// Trash (ADR-017)
+	{
+		key: "trash.view",
+		group: "trash",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: true },
+		locks: {
+			SUPER_ADMIN: "LOCKED_ON",
+		},
+	},
+	{
+		key: "trash.restore",
+		group: "trash",
+		parentKey: "trash.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: true },
+		locks: {
+			SUPER_ADMIN: "LOCKED_ON",
+		},
+	},
+	{
+		key: "trash.permanent_delete",
+		group: "trash",
+		parentKey: "trash.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+		locks: {
+			SUPER_ADMIN: "LOCKED_ON",
 		},
 	},
 ] as const satisfies readonly FeaturePermissionDefinition[];

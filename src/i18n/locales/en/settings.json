@@ -335,7 +335,8 @@
 			"users": "User Management",
 			"account": "Account & Security",
 			"accessControl": "Access Control",
-			"audit": "Audit Logs"
+			"audit": "Audit Logs",
+			"trash": "Trash"
 		},
 		"locks": {
 			"lockedOn": "Locked on by system governance",
@@ -547,6 +548,18 @@
 			"timesheets_export_org": {
 				"title": "Export organization timesheets",
 				"description": "Export team and organization timesheets within your organization scope as PDF or Excel (.xlsx) files."
+			},
+			"trash_view": {
+				"title": "View Trash",
+				"description": "Access the 30-day Trash workspace within role scope."
+			},
+			"trash_restore": {
+				"title": "Restore from Trash",
+				"description": "Restore soft-deleted records from Trash."
+			},
+			"trash_permanent_delete": {
+				"title": "Permanently Delete",
+				"description": "Permanently erase records immediately or from Trash."
 			}
 		}
 	},

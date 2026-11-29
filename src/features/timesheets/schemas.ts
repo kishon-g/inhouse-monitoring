@@ -163,3 +163,15 @@ export const exportTimesheetsSchema = z.object({
 });
 
 export type ExportTimesheetsInput = z.infer<typeof exportTimesheetsSchema>;
+
+export const deleteTimesheetSchema = z.object({
+	id: z.string().trim().min(1),
+	organizationId: z.string().trim().min(1).optional().nullable(),
+	permanent: z.boolean().optional().default(false),
+});
+
+export const deleteTimesheetEntrySchema = z.object({
+	id: z.string().trim().min(1),
+	organizationId: z.string().trim().min(1).optional().nullable(),
+	permanent: z.boolean().optional().default(false),
+});

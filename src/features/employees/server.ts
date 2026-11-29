@@ -48,7 +48,9 @@ export const updateEmployeeRoleFn = createServerFn({ method: "POST" })
 export const deleteEmployeeRoleFn = createServerFn({ method: "POST" })
 	.validator(employeeIdSchema)
 	.handler(async ({ data }) => {
-		return deleteEmployeeRole(data.id, data.organizationId);
+		return deleteEmployeeRole(data.id, data.organizationId, {
+			permanent: data.permanent,
+		});
 	});
 
 export const listEmployeesFn = createServerFn({ method: "POST" })
@@ -72,7 +74,9 @@ export const getEmployeeDetailsFn = createServerFn({ method: "POST" })
 export const deleteEmployeesBulkFn = createServerFn({ method: "POST" })
 	.validator(bulkDeleteEmployeesSchema)
 	.handler(async ({ data }) => {
-		return deleteEmployeesBulk(data.ids, data.organizationId);
+		return deleteEmployeesBulk(data.ids, data.organizationId, {
+			permanent: data.permanent,
+		});
 	});
 
 export const getEmployeeByIdFn = createServerFn({ method: "POST" })
@@ -96,7 +100,9 @@ export const updateEmployeeFn = createServerFn({ method: "POST" })
 export const deleteEmployeeFn = createServerFn({ method: "POST" })
 	.validator(employeeIdSchema)
 	.handler(async ({ data }) => {
-		return deleteEmployee(data.id, data.organizationId);
+		return deleteEmployee(data.id, data.organizationId, {
+			permanent: data.permanent,
+		});
 	});
 
 export const getEmployeesForExportFn = createServerFn({ method: "POST" })

@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
+	deleteTimesheetEntrySchema,
+	deleteTimesheetSchema,
 	exportTimesheetsSchema,
 	listTimesheetsSchema,
 	reviewTimesheetSchema,
@@ -7,6 +9,8 @@ import {
 	submitTimesheetSchema,
 } from "#/features/timesheets/schemas";
 import {
+	deleteTimesheet,
+	deleteTimesheetEntry,
 	getTimesheetsForExport,
 	listMyAssignedProjects,
 	listMyTimesheets,
@@ -56,4 +60,20 @@ export const getTimesheetsForExportFn = createServerFn({ method: "POST" })
 	.validator(exportTimesheetsSchema)
 	.handler(async ({ data }) => {
 		return getTimesheetsForExport(data);
+	});
+
+export const deleteTimesheetFn = createServerFn({ method: "POST" })
+	.validator(deleteTimesheetSchema)
+	.handler(async ({ data }) => {
+		return deleteTimesheet(data.id, data.organizationId, {
+			permanent: data.permanent,
+		});
+	});
+
+export const deleteTimesheetEntryFn = createServerFn({ method: "POST" })
+	.validator(deleteTimesheetEntrySchema)
+	.handler(async ({ data }) => {
+		return deleteTimesheetEntry(data.id, data.organizationId, {
+			permanent: data.permanent,
+		});
 	});

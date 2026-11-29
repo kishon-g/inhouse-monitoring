@@ -6,6 +6,7 @@ import type {
 } from "#/features/projects/schemas";
 import { recordAuditLog } from "#/server/audit/audit.service";
 import { AuthError, requireConcreteOrgScope } from "#/server/auth/guards";
+import { hasRolePermission } from "#/server/permissions/rbac";
 import { findActiveEmployeeByUserId } from "#/server/repositories/employee.repository";
 import {
 	findActiveEmployeeIdsInOrg,
@@ -19,6 +20,7 @@ import {
 	softDeleteProjectById,
 	updateProjectWithMembers,
 } from "#/server/repositories/project.repository";
+import { hardDeleteProjectInDb } from "#/server/repositories/trash.repository";
 
 export class ProjectError extends Error {
 	readonly code: "NOT_FOUND" | "NAME_TAKEN" | "CROSS_ORG_MEMBER";
@@ -245,11 +247,42 @@ export async function updateProject(
 export async function deleteProject(
 	id: string,
 	targetOrganizationId?: string | null,
+	options?: { permanent?: boolean },
 ): Promise<{ ok: true }> {
 	const { session, organizationId } = await requireConcreteOrgScope(
 		targetOrganizationId,
 		"projects.manage",
 	);
+
+	if (options?.permanent) {
+		const canPermanent = await hasRolePermission(
+			session.user.role,
+			"trash.permanent_delete",
+		);
+		if (!canPermanent) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const deleted = await hardDeleteProjectInDb(id, organizationId, false);
+		if (!deleted) {
+			throw new ProjectError("NOT_FOUND", "Project not found.");
+		}
+		await recordAuditLog({
+			actorId: session.user.id,
+			action: "project.permanently_deleted",
+			resource: "project",
+			resourceId: id,
+			metadata: {
+				organizationId,
+				entityType: "project",
+				bulk: false,
+				count: 1,
+				recordCodes: [deleted.recordCode],
+				deletedStorageCount: 0,
+				fromTrash: false,
+			},
+		});
+		return { ok: true };
+	}
 
 	const ok = await softDeleteProjectById(organizationId, id, session.user.id);
 	if (!ok) {
@@ -261,7 +294,13 @@ export async function deleteProject(
 		action: "project.trashed",
 		resource: "project",
 		resourceId: id,
-		metadata: { organizationId, retentionDays: 30 },
+		metadata: {
+			organizationId,
+			entityType: "project",
+			bulk: false,
+			count: 1,
+			retentionDays: 30,
+		},
 	});
 
 	return { ok: true };

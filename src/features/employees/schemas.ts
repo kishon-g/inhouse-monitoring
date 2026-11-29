@@ -165,6 +165,7 @@ export const orgScopedListSchema = z.object({
 export const employeeIdSchema = z.object({
 	id: z.string().trim().min(1),
 	organizationId: z.string().trim().min(1).optional().nullable(),
+	permanent: z.boolean().optional().default(false),
 });
 
 export const EMPLOYEE_SORT_COLUMNS = [
@@ -226,6 +227,7 @@ export const getEmployeeDetailsSchema = z.object({
 export const bulkDeleteEmployeesSchema = z.object({
 	ids: z.array(z.string().trim().min(1)).min(1).max(100),
 	organizationId: z.string().trim().min(1).optional().nullable(),
+	permanent: z.boolean().optional().default(false),
 });
 
 export const exportEmployeesSchema = z.object({

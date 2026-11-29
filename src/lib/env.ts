@@ -69,6 +69,7 @@ const serverEnvSchema = z
 		ROLLBAR_ENVIRONMENT: optionalNonEmptyString,
 		EMPLOYEE_ENCRYPTION_KEYS: optionalNonEmptyString,
 		EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID: optionalNonEmptyString,
+		CRON_SECRET: optionalNonEmptyString,
 	})
 	.superRefine((data, ctx) => {
 		if (data.EMPLOYEE_ENCRYPTION_KEYS) {
