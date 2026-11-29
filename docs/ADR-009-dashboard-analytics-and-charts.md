@@ -54,6 +54,12 @@ All charts are built with **Recharts** (`ResponsiveContainer`) and themed exclus
 
 ### 3.1 `SUPER_ADMIN` Dashboard (All Organizations)
 - **URL Search Params:** `organizationId` (optional drill-down to a single org), `workType`, `dateFrom`, `dateTo` (validated `dateFrom <= dateTo`).
+- **Organization Switcher (Super Admin only):** The Overview filter bar renders a `shadcn/ui` `Select` listing **All Organizations** (default, no `organizationId` param) followed by every active organization by real name (alphabetical).
+  - Selecting an organization sets `?organizationId=<id>`; selecting **All Organizations** removes the param. The selection is URL-driven, so it is shareable and survives reload, and is cleared by **Clear filters**.
+  - The switcher is **not rendered** for `ADMIN` or `USER`; their dashboards remain bound to `session.user.organizationId` and ignore any client-supplied `organizationId`.
+  - Options are loaded through a Super-Admin-gated dashboard-scoped server function (`listDashboardOrganizationsFn`, returning only `id` and `name`) so the dashboard does not depend on the `organizations.manage` permission. Non-Super-Admin callers receive `403 Forbidden`.
+  - An `organizationId` that is unknown or not active falls back to **All Organizations** in the UI with the stale param removed.
+  - Scoped behavior: all KPIs and charts recompute for the chosen organization. "Total Organizations" shows 1. "Employees by Organization" and "Logged Hours by Organization" collapse to that single organization. The Platform Growth chart is scoped to the chosen organization (its organization series is omitted).
 - **Summary KPI Strip (`getSuperAdminDashboardSummaryFn`):**
   1. **Total Organizations:** Active organization count (with suspended/archived count as subtext).
   2. **Total Employees:** Active employees across all organizations.

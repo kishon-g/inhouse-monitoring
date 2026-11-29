@@ -8,6 +8,7 @@ import { ExportDropdownButton } from "#/components/shared/export-menu";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
+import { DatePicker } from "#/components/ui/date-picker.tsx";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import {
@@ -17,6 +18,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { Textarea } from "#/components/ui/textarea";
 import { usePermissions } from "#/features/permissions/context";
 import { buildTimesheetExportConfig } from "#/features/timesheets/export/timesheet-export-adapter";
 import {
@@ -61,8 +63,6 @@ function TimesheetsPage() {
 	const [selectedReviewIds, setSelectedReviewIds] = useState<string[]>([]);
 	const [isExporting, setIsExporting] = useState(false);
 
-	const [periodStart, setPeriodStart] = useState(today);
-	const [periodEnd, setPeriodEnd] = useState(today);
 	const [entries, setEntries] = useState<DraftEntryRow[]>([
 		{
 			rowId: "row-1",
@@ -94,8 +94,6 @@ function TimesheetsPage() {
 		mutationFn: () =>
 			saveTimesheetDraftFn({
 				data: {
-					periodStart,
-					periodEnd,
 					notes: null,
 					entries,
 				},
@@ -214,29 +212,6 @@ function TimesheetsPage() {
 				}}
 				className="space-y-4 rounded-lg border p-4"
 			>
-				<div className="grid gap-4 sm:grid-cols-2">
-					<div className="space-y-1.5">
-						<Label htmlFor="ts-start">{t("fields.periodStart")}</Label>
-						<Input
-							id="ts-start"
-							type="date"
-							value={periodStart}
-							onChange={(e) => setPeriodStart(e.target.value)}
-							required
-						/>
-					</div>
-					<div className="space-y-1.5">
-						<Label htmlFor="ts-end">{t("fields.periodEnd")}</Label>
-						<Input
-							id="ts-end"
-							type="date"
-							value={periodEnd}
-							onChange={(e) => setPeriodEnd(e.target.value)}
-							required
-						/>
-					</div>
-				</div>
-
 				<div className="space-y-3">
 					{entries.map((entry, idx) => (
 						<div
@@ -245,15 +220,13 @@ function TimesheetsPage() {
 						>
 							<div className="space-y-1">
 								<Label>{t("fields.workDate")}</Label>
-								<Input
-									type="date"
+								<DatePicker
 									value={entry.workDate}
-									onChange={(e) => {
+									onChange={(v) => {
 										const next = [...entries];
-										next[idx] = { ...entry, workDate: e.target.value };
+										next[idx] = { ...entry, workDate: v };
 										setEntries(next);
 									}}
-									required
 								/>
 							</div>
 							<div className="space-y-1">
@@ -329,16 +302,17 @@ function TimesheetsPage() {
 									</SelectContent>
 								</Select>
 							</div>
-							<div className="flex items-end gap-2">
+							<div className="flex items-end gap-2 sm:col-span-2 lg:col-span-6">
 								<div className="flex-1 space-y-1">
 									<Label>{t("fields.description")}</Label>
-									<Input
+									<Textarea
 										value={entry.description}
 										onChange={(e) => {
 											const next = [...entries];
 											next[idx] = { ...entry, description: e.target.value };
 											setEntries(next);
 										}}
+										rows={3}
 										required
 									/>
 								</div>
@@ -368,7 +342,7 @@ function TimesheetsPage() {
 								...entries,
 								{
 									rowId: `row-${Date.now()}-${entries.length}`,
-									workDate: periodStart,
+									workDate: today,
 									fromTime: "13:00",
 									toTime: "17:00",
 									projectId: projects[0]?.id ?? "",

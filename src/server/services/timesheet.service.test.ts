@@ -88,8 +88,6 @@ describe("timesheet.service & schemas (ADR-007)", () => {
 
 	it("rejects entries with toTime <= fromTime or missing required fields in Zod schema", () => {
 		const res = saveTimesheetDraftSchema.safeParse({
-			periodStart: "2026-11-23",
-			periodEnd: "2026-11-29",
 			entries: [
 				{
 					workDate: "2026-11-24",
@@ -116,8 +114,6 @@ describe("timesheet.service & schemas (ADR-007)", () => {
 
 		await expect(
 			saveTimesheetDraft({
-				periodStart: "2026-11-23",
-				periodEnd: "2026-11-29",
 				notes: null,
 				entries: [
 					{
@@ -147,8 +143,6 @@ describe("timesheet.service & schemas (ADR-007)", () => {
 		}));
 
 		const saved = await saveTimesheetDraft({
-			periodStart: "2026-11-23",
-			periodEnd: "2026-11-29",
 			notes: "Sprint 4",
 			entries: [
 				{
@@ -170,8 +164,6 @@ describe("timesheet.service & schemas (ADR-007)", () => {
 			id: "ts-1",
 			organizationId: "org-1",
 			employeeId: "emp-1",
-			periodStart: "2026-11-23",
-			periodEnd: "2026-11-29",
 			status: "SUBMITTED",
 			totalMinutes: 210,
 			entries: [{ id: "e-1" }],

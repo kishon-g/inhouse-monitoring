@@ -8,6 +8,7 @@ import {
 	getOrgAdminSummary,
 	getSuperAdminCharts,
 	getSuperAdminSummary,
+	listDashboardOrganizations,
 } from "#/server/services/dashboard.service";
 
 export const getDashboardContextFn = createServerFn({ method: "GET" }).handler(
@@ -15,6 +16,12 @@ export const getDashboardContextFn = createServerFn({ method: "GET" }).handler(
 		return getDashboardContext();
 	},
 );
+
+export const listDashboardOrganizationsFn = createServerFn({
+	method: "GET",
+}).handler(async () => {
+	return listDashboardOrganizations();
+});
 
 export const getSuperAdminSummaryFn = createServerFn({ method: "POST" })
 	.validator(dashboardFilterSchema)

@@ -67,7 +67,7 @@ Every non-trash query across repositories and services MUST include `isNull(tabl
 Before clearing `deleted_at = NULL` during a **Restore**, the server validates referential and uniqueness invariants within the same `organization_id`:
 1. **Employee Restore:** Checks that `employee_code` (within org) and `work_email` (if login account re-linked) do not collide with an active employee, and that the parent `organization` is active (`deletedAt IS NULL`).
 2. **Project Restore:** Checks that `project_code` and `name` do not collide with an active project in the same organization.
-3. **Timesheet Restore:** Checks that no active timesheet already exists for `(organization_id, employee_id, period_start, period_end)` and that the owning `employee` is active.
+3. **Timesheet Restore:** Checks that the owning `employee` is active (no period-uniqueness check, since timesheets no longer have a unique user-entered period).
 4. **Timesheet Entry (Log) Restore:** Checks that the parent `timesheet` is active (and not locked as `APPROVED` unless restored by an org `ADMIN`), checks for time-range overlap (`from_time`–`to_time`) on the same `work_date`, clears `deleted_at`, and recalculates `timesheet.total_minutes`.
 5. **Employee Role Restore:** Checks that `name` (and `code` if set) does not collide with an active role in the same organization.
 6. **Organization Restore (`SUPER_ADMIN`):** Checks `slug` uniqueness among active organizations.

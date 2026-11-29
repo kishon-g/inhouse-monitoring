@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 	queryOrgAdminSummary: vi.fn(),
 	queryOrgAdminCharts: vi.fn(),
 	queryEmployeeDashboard: vi.fn(),
+	queryDashboardOrganizations: vi.fn(),
 }));
 
 vi.mock("#/server/auth/guards", () => {
@@ -38,12 +39,14 @@ vi.mock("#/server/repositories/dashboard.repository", () => ({
 	queryOrgAdminSummary: mocks.queryOrgAdminSummary,
 	queryOrgAdminCharts: mocks.queryOrgAdminCharts,
 	queryEmployeeDashboard: mocks.queryEmployeeDashboard,
+	queryDashboardOrganizations: mocks.queryDashboardOrganizations,
 }));
 
 import {
 	getEmployeeSummary,
 	getOrgAdminSummary,
 	getSuperAdminSummary,
+	listDashboardOrganizations,
 } from "#/server/services/dashboard.service";
 
 describe("dashboard.service & schemas (ADR-009)", () => {
@@ -128,6 +131,37 @@ describe("dashboard.service & schemas (ADR-009)", () => {
 			"emp-1",
 			40,
 			{ dateFrom: undefined, dateTo: undefined },
+		);
+	});
+
+	it("lists organization options for SUPER_ADMIN only", async () => {
+		mocks.requirePermission.mockResolvedValueOnce({
+			user: { id: "sa-1", role: "SUPER_ADMIN", organizationId: null },
+		});
+		mocks.queryDashboardOrganizations.mockResolvedValueOnce([
+			{ id: "org-1", name: "Acme" },
+		]);
+		await expect(listDashboardOrganizations()).resolves.toEqual([
+			{ id: "org-1", name: "Acme" },
+		]);
+
+		mocks.requirePermission.mockResolvedValueOnce({
+			user: { id: "admin-1", role: "ADMIN", organizationId: "org-1" },
+		});
+		await expect(listDashboardOrganizations()).rejects.toMatchObject({
+			status: 403,
+		});
+		expect(mocks.queryDashboardOrganizations).toHaveBeenCalledTimes(1);
+	});
+
+	it("passes the selected organizationId through to Super Admin queries", async () => {
+		mocks.requirePermission.mockResolvedValueOnce({
+			user: { id: "sa-1", role: "SUPER_ADMIN", organizationId: null },
+		});
+		mocks.querySuperAdminSummary.mockResolvedValueOnce({});
+		await getSuperAdminSummary({ ...emptyFilter, organizationId: "org-2" });
+		expect(mocks.querySuperAdminSummary).toHaveBeenCalledWith(
+			expect.objectContaining({ organizationId: "org-2" }),
 		);
 	});
 });
