@@ -26,3 +26,10 @@ Every employee assigned to a project SHALL belong to the same `organization_id` 
 #### Scenario: Employee sees only assigned projects
 - **WHEN** an authenticated `USER` opens `/projects` or invokes `listProjectsFn`
 - **THEN** the server returns only active projects within `session.user.organizationId` where the user's `employee.id` appears in `project_member`
+
+### Requirement: Soft Delete & Optional Permanent Delete for Projects
+Deleting a project SHALL soft-delete to Trash by default (`project.trashed`) and SHALL permanently delete only when `permanent: true` is passed by a caller with `trash.permanent_delete` (`project.permanently_deleted`).
+
+#### Scenario: Soft-deleted project excluded from active selectors
+- **WHEN** a project is soft-deleted
+- **THEN** it is excluded from active project lists and timesheet project dropdowns.

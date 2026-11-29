@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Plus, Send, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DeleteWithTrashDialog } from "#/components/shared/delete-with-trash-dialog";
 import { ExportDropdownButton } from "#/components/shared/export-menu";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -24,6 +25,7 @@ import {
 	type TimesheetEntryInput,
 } from "#/features/timesheets/schemas";
 import {
+	deleteTimesheetFn,
 	getTimesheetsForExportFn,
 	listMyAssignedProjectsFn,
 	listMyTimesheetsFn,
@@ -100,6 +102,24 @@ function TimesheetsPage() {
 			}),
 		onSuccess: () => {
 			toast.success(t("toast.saved"));
+			void queryClient.invalidateQueries({ queryKey: ["timesheets"] });
+		},
+		onError: (err) => {
+			toast.error(err instanceof Error ? err.message : t("toast.error"));
+		},
+	});
+
+	const [deleteTimesheetTarget, setDeleteTimesheetTarget] = useState<{
+		id: string;
+		label: string;
+	} | null>(null);
+
+	const deleteTimesheetMutation = useMutation({
+		mutationFn: (vars: { id: string; permanent: boolean }) =>
+			deleteTimesheetFn({ data: vars }),
+		onSuccess: () => {
+			toast.success(t("toast.deleted"));
+			setDeleteTimesheetTarget(null);
 			void queryClient.invalidateQueries({ queryKey: ["timesheets"] });
 		},
 		onError: (err) => {
@@ -445,14 +465,30 @@ function TimesheetsPage() {
 										/>
 									) : null}
 									{ts.status === "DRAFT" || ts.status === "REJECTED" ? (
-										<Button
-											size="sm"
-											onClick={() => submitMutation.mutate(ts.id)}
-											disabled={submitMutation.isPending}
-										>
-											<Send className="mr-2 size-3.5" />
-											{t("actions.submit")}
-										</Button>
+										<>
+											<Button
+												size="sm"
+												onClick={() => submitMutation.mutate(ts.id)}
+												disabled={submitMutation.isPending}
+											>
+												<Send className="mr-2 size-3.5" />
+												{t("actions.submit")}
+											</Button>
+											<Button
+												size="sm"
+												variant="ghost"
+												aria-label={t("actions.delete")}
+												onClick={() =>
+													setDeleteTimesheetTarget({
+														id: ts.id,
+														label: `${ts.periodStart} – ${ts.periodEnd}`,
+													})
+												}
+												disabled={deleteTimesheetMutation.isPending}
+											>
+												<Trash2 className="size-4 text-destructive" />
+											</Button>
+										</>
 									) : null}
 								</div>
 							</div>
@@ -570,6 +606,23 @@ function TimesheetsPage() {
 					</div>
 				</section>
 			) : null}
+			<DeleteWithTrashDialog
+				open={Boolean(deleteTimesheetTarget)}
+				onOpenChange={(open) => {
+					if (!open) setDeleteTimesheetTarget(null);
+				}}
+				title={t("actions.delete")}
+				itemLabel={deleteTimesheetTarget?.label}
+				loading={deleteTimesheetMutation.isPending}
+				onConfirm={(permanent) => {
+					if (deleteTimesheetTarget) {
+						deleteTimesheetMutation.mutate({
+							id: deleteTimesheetTarget.id,
+							permanent,
+						});
+					}
+				}}
+			/>
 		</div>
 	);
 }

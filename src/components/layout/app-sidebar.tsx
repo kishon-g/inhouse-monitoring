@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Trash2 } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import {
 	Sheet,
@@ -95,9 +95,34 @@ export function AppSidebar({
 	onMobileOpenChange,
 }: AppSidebarProps) {
 	const t = useTranslations("dashboard");
+	const { permissions } = usePermissions();
+	const canViewTrash = Boolean(permissions["trash.view"]);
+	const trashLabel = t("nav.trash");
 	const toggleLabel = collapsed
 		? t("nav.expandSidebar")
 		: t("nav.collapseSidebar");
+
+	const desktopTrashLink = canViewTrash ? (
+		<Link
+			to="/trash"
+			aria-label={collapsed ? trashLabel : undefined}
+			activeProps={{
+				className: "bg-muted text-foreground font-medium",
+			}}
+			inactiveProps={{
+				className:
+					"text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+			}}
+			className={
+				collapsed
+					? "flex size-9 items-center justify-center rounded-md transition-colors"
+					: "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm leading-snug transition-colors"
+			}
+		>
+			<Trash2 className="size-4 shrink-0" aria-hidden="true" />
+			{collapsed ? null : <span className="break-words">{trashLabel}</span>}
+		</Link>
+	) : null;
 
 	return (
 		<>
@@ -107,29 +132,47 @@ export function AppSidebar({
 				<SidebarNavList role={role} collapsed={collapsed} />
 
 				<div className="mt-auto flex flex-col pb-3">
-					<div
-						className={`flex items-center ${collapsed ? "justify-center px-2" : "justify-end px-3"}`}
-					>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									className="size-8 text-muted-foreground hover:text-foreground"
-									onClick={onToggleCollapsed}
-									aria-label={toggleLabel}
-									aria-expanded={!collapsed}
-								>
-									{collapsed ? (
-										<PanelLeftOpen className="size-4" aria-hidden="true" />
-									) : (
-										<PanelLeftClose className="size-4" aria-hidden="true" />
-									)}
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side="right">{toggleLabel}</TooltipContent>
-						</Tooltip>
+					{desktopTrashLink ? (
+						<div
+							className={
+								collapsed ? "flex justify-center px-2 pb-2" : "px-3 pb-2"
+							}
+						>
+							{collapsed ? (
+								<Tooltip>
+									<TooltipTrigger asChild>{desktopTrashLink}</TooltipTrigger>
+									<TooltipContent side="right">{trashLabel}</TooltipContent>
+								</Tooltip>
+							) : (
+								desktopTrashLink
+							)}
+						</div>
+					) : null}
+					<div className="border-t border-border pt-2">
+						<div
+							className={`flex items-center ${collapsed ? "justify-center px-2" : "justify-end px-3"}`}
+						>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon"
+										className="size-8 text-muted-foreground hover:text-foreground"
+										onClick={onToggleCollapsed}
+										aria-label={toggleLabel}
+										aria-expanded={!collapsed}
+									>
+										{collapsed ? (
+											<PanelLeftOpen className="size-4" aria-hidden="true" />
+										) : (
+											<PanelLeftClose className="size-4" aria-hidden="true" />
+										)}
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent side="right">{toggleLabel}</TooltipContent>
+							</Tooltip>
+						</div>
 					</div>
 				</div>
 			</aside>
@@ -151,6 +194,25 @@ export function AppSidebar({
 						role={role}
 						onNavigate={() => onMobileOpenChange(false)}
 					/>
+					{canViewTrash ? (
+						<div className="mt-auto border-t border-border p-3">
+							<Link
+								to="/trash"
+								onClick={() => onMobileOpenChange(false)}
+								activeProps={{
+									className: "bg-muted text-foreground font-medium",
+								}}
+								inactiveProps={{
+									className:
+										"text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+								}}
+								className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm leading-snug transition-colors"
+							>
+								<Trash2 className="size-4 shrink-0" aria-hidden="true" />
+								<span className="break-words">{trashLabel}</span>
+							</Link>
+						</div>
+					) : null}
 				</SheetContent>
 			</Sheet>
 		</>

@@ -74,4 +74,5 @@ export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 
 export const deleteOrganizationSchema = z.object({
 	id: z.string().trim().min(1),
+	permanent: z.boolean().optional().default(false),
 });

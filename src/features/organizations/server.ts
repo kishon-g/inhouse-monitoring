@@ -32,5 +32,5 @@ export const updateOrganizationFn = createServerFn({ method: "POST" })
 export const deleteOrganizationFn = createServerFn({ method: "POST" })
 	.validator(deleteOrganizationSchema)
 	.handler(async ({ data }) => {
-		return deleteOrganization(data.id);
+		return deleteOrganization(data.id, { permanent: data.permanent });
 	});

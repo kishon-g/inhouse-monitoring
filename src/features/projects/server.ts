@@ -40,5 +40,7 @@ export const updateProjectFn = createServerFn({ method: "POST" })
 export const deleteProjectFn = createServerFn({ method: "POST" })
 	.validator(projectIdSchema)
 	.handler(async ({ data }) => {
-		return deleteProject(data.id, data.organizationId);
+		return deleteProject(data.id, data.organizationId, {
+			permanent: data.permanent,
+		});
 	});
