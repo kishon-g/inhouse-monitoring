@@ -1,9 +1,14 @@
 {
-	"title": "සේවකයින්",
+	"title": "සියලුම සේවකයින්",
 	"addEmployee": "සේවකයෙකු එක් කරන්න",
 	"rolesTitle": "සේවක තනතුරු",
 	"addRole": "තනතුරක් එක් කරන්න",
 	"empty": "සේවකයින් කිසිවෙකු හමු නොවීය.",
+	"emptyDescription": "තනතුරු, කාල සටහන් සහ ව්‍යාපෘති නිරීක්ෂණය කිරීමට ඔබේ පළමු සේවකයා එක් කරන්න.",
+	"emptyFiltered": "ඔබේ සෙවුමට හෝ පෙරහන්වලට ගැළපෙන සේවකයින් නොමැත.",
+	"emptyFilteredDescription": "ඔබේ සෙවුම වෙනස් කිරීමට හෝ සක්‍රිය පෙරහන් ඉවත් කිරීමට උත්සාහ කරන්න.",
+	"clearFilters": "පෙරහන් ඉවත් කරන්න",
+	"searchPlaceholder": "කේතය, නම, විද්‍යුත් තැපෑල, දුරකථන, තනතුර අනුව සොයන්න...",
 	"sections": {
 		"identity": "අනන්‍යතාව සහ ගිණුම",
 		"contact": "සම්බන්ධතා සහ හදිසි තොරතුරු",
@@ -43,11 +48,123 @@
 	"actions": {
 		"next": "ඊළඟ",
 		"submit": "සේවකයා සුරකින්න",
+		"saveChanges": "වෙනස්කම් සුරකින්න",
 		"cancel": "අවලංගු කරන්න",
-		"createRole": "තනතුර සාදන්න"
+		"back": "ආපසු",
+		"edit": "සංස්කරණය",
+		"view": "බලන්න",
+		"delete": "මකන්න",
+		"deleteCount": "මකන්න ({count})",
+		"createRole": "තනතුර සාදන්න",
+		"clearSearch": "සෙවුම ඉවත් කරන්න",
+		"rowActions": "පේළි ක්‍රියා",
+		"selectAll": "සියලුම පේළි තෝරන්න",
+		"selectRow": "පේළිය තෝරන්න"
+	},
+	"columns": {
+		"select": "තෝරන්න",
+		"actions": "ක්‍රියා",
+		"employeeCode": "සේවක අංකය",
+		"employee": "සේවකයා",
+		"organizationName": "ආයතනය",
+		"workEmail": "වැඩ විද්‍යුත් තැපෑල",
+		"primaryPhone": "ප්‍රධාන දුරකථනය",
+		"employeeRoleName": "සේවක තනතුර",
+		"systemRole": "පද්ධති භූමිකාව",
+		"department": "දෙපාර්තමේන්තුව",
+		"jobTitle": "රැකියා තනතුර",
+		"managerFullName": "කළමනාකරු",
+		"employmentType": "සේවා වර්ගය",
+		"workMode": "සේවා ආකාරය",
+		"employmentStatus": "තත්ත්වය",
+		"hireDate": "බඳවාගත් දිනය",
+		"workLocation": "වැඩ ස්ථානය",
+		"weeklyHoursTarget": "සතිපතා පැය",
+		"attachmentCount": "ලේඛන",
+		"createdAt": "සෑදූ දිනය",
+		"updatedAt": "වෙනස් කළ දිනය"
+	},
+	"filters": {
+		"title": "පෙරහන්",
+		"tooltip": "පෙරහන්",
+		"clearAll": "සියල්ල ඉවත් කරන්න",
+		"apply": "පෙරහන් යොදන්න",
+		"searchOrganizations": "ආයතන සොයන්න...",
+		"noOptions": "විකල්ප නොමැත",
+		"groups": {
+			"organization": "ආයතනය",
+			"employeeRole": "සේවක තනතුර",
+			"department": "දෙපාර්තමේන්තුව",
+			"employmentStatus": "සේවා තත්ත්වය",
+			"employmentType": "සේවා වර්ගය",
+			"workMode": "සේවා ආකාරය",
+			"systemRole": "පද්ධති භූමිකාව"
+		}
+	},
+	"customColumns": {
+		"button": "තීරු අභිරුචිකරණය",
+		"title": "තීරු අභිරුචිකරණය",
+		"description": "පිළිවෙල වෙනස් කිරීමට අදින්න හෝ දෘශ්‍යතාව මාරු කරන්න.",
+		"reset": "යළි සකසන්න",
+		"apply": "යොදන්න",
+		"lockedHint": "අගුළු දමා ඇත",
+		"minOneWarning": "අවම වශයෙන් එක් දත්ත තීරුවක්වත් සක්‍රියව තිබිය යුතුය."
+	},
+	"documents": {
+		"title": "සේවක ලේඛන",
+		"singleFile": "ගොනු 1",
+		"multipleFiles": "ගොනු {count}",
+		"openDrawer": "ලේඛන පෙරදසුන් කරන්න",
+		"empty": "මෙම සේවකයා සඳහා ලේඛන කිසිවක් උඩුගත කර නොමැත.",
+		"download": "බාගන්න",
+		"fullscreen": "පූර්ණ තිරය",
+		"close": "වසන්න"
+	},
+	"pagination": {
+		"range": "{total} න් පේළි {from} - {to}",
+		"emptyRange": "0 න් පේළි 0",
+		"pageOf": "පිටුව {page} / {totalPages}",
+		"rowsPerPage": "පිටුවකට පේළි",
+		"previous": "පෙර",
+		"next": "ඊළඟ"
+	},
+	"deleteDialog": {
+		"singleTitle": "සේවකයා මකන්න",
+		"singleDescription": "{name} ({code}) කුණු කූඩයට ගෙන යන්නද? මකා දැමූ වාර්තා දින 30ක් රඳවා තබා ගනී.",
+		"bulkTitle": "තෝරාගත් සේවකයින් මකන්න",
+		"bulkDescription": "තෝරාගත් සේවකයින් {count} කුණු කූඩයට ගෙන යන්නද? මකා දැමූ වාර්තා දින 30ක් රඳවා තබා ගනී.",
+		"confirm": "මකන්න"
+	},
+	"enums": {
+		"employmentType": {
+			"FULL_TIME": "පූර්ණ කාලීන",
+			"PART_TIME": "අර්ධ කාලීන",
+			"CONTRACT": "කොන්ත්‍රාත්",
+			"INTERN": "පුහුණුවන්නා",
+			"FREELANCE": "නිදහස්"
+		},
+		"workMode": {
+			"ONSITE": "කාර්යාලයේ",
+			"REMOTE": "දුරස්ථ",
+			"HYBRID": "දෙමුහුන්"
+		},
+		"employmentStatus": {
+			"ACTIVE": "සක්‍රිය",
+			"PROBATION": "පරිවාස",
+			"ON_LEAVE": "නිවාඩු මත",
+			"SUSPENDED": "අත්හිටුවා ඇත",
+			"TERMINATED": "අවසන් කරන ලදී"
+		},
+		"systemRole": {
+			"ADMIN": "ADMIN",
+			"USER": "USER"
+		}
 	},
 	"toast": {
 		"created": "සේවකයා සුරකින ලදි",
+		"updated": "සේවකයා යාවත්කාලීන කරන ලදි",
+		"deleted": "සේවකයා කුණු කූඩයට ගෙන යන ලදි",
+		"bulkDeleted": "සේවකයින් {count} කුණු කූඩයට ගෙන යන ලදි",
 		"roleCreated": "සේවක තනතුර සාදන ලදි",
 		"error": "සේවකයා සුරැකීමට අසමත් විය"
 	}

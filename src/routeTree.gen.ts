@@ -23,6 +23,8 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-pa
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthSetup2faRouteImport } from './routes/_auth/setup-2fa'
+import { Route as AppEmployeesIndexRouteImport } from './routes/_app/employees.index'
+import { Route as AppEmployeesEmployeeIdRouteImport } from './routes/_app/employees.$employeeId'
 import { Route as AppEmployeesNewRouteImport } from './routes/_app/employees.new'
 import { Route as AppProjectsNewRouteImport } from './routes/_app/projects.new'
 import { Route as AuthAuthChallengeRouteImport } from './routes/_auth/auth.challenge'
@@ -105,6 +107,16 @@ const AuthSetup2faRoute = AuthSetup2faRouteImport.update({
   id: '/setup-2fa',
   path: '/setup-2fa',
   getParentRoute: () => AuthRoute,
+} as any)
+const AppEmployeesIndexRoute = AppEmployeesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppEmployeesRoute,
+} as any)
+const AppEmployeesEmployeeIdRoute = AppEmployeesEmployeeIdRouteImport.update({
+  id: '/$employeeId',
+  path: '/$employeeId',
+  getParentRoute: () => AppEmployeesRoute,
 } as any)
 const AppEmployeesNewRoute = AppEmployeesNewRouteImport.update({
   id: '/new',
@@ -201,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/setup-2fa': typeof AuthSetup2faRoute
+  '/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
   '/employees/new': typeof AppEmployeesNewRoute
   '/projects/new': typeof AppProjectsNewRoute
   '/auth/challenge': typeof AuthAuthChallengeRouteWithChildren
@@ -210,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/settings/profile': typeof SettingsSettingsProfileRoute
   '/settings/security': typeof SettingsSettingsSecurityRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/employees/': typeof AppEmployeesIndexRoute
   '/settings/': typeof SettingsSettingsIndexRoute
   '/auth/challenge/authenticator': typeof AuthAuthChallengeAuthenticatorRoute
   '/auth/challenge/backup-code': typeof AuthAuthChallengeBackupCodeRoute
@@ -220,7 +234,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof AppDashboardRoute
-  '/employees': typeof AppEmployeesRouteWithChildren
   '/organizations': typeof AppOrganizationsRoute
   '/projects': typeof AppProjectsRouteWithChildren
   '/timesheets': typeof AppTimesheetsRoute
@@ -229,6 +242,7 @@ export interface FileRoutesByTo {
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/setup-2fa': typeof AuthSetup2faRoute
+  '/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
   '/employees/new': typeof AppEmployeesNewRoute
   '/projects/new': typeof AppProjectsNewRoute
   '/settings/access-control': typeof SettingsSettingsAccessControlRoute
@@ -237,6 +251,7 @@ export interface FileRoutesByTo {
   '/settings/profile': typeof SettingsSettingsProfileRoute
   '/settings/security': typeof SettingsSettingsSecurityRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/employees': typeof AppEmployeesIndexRoute
   '/settings': typeof SettingsSettingsIndexRoute
   '/auth/challenge/authenticator': typeof AuthAuthChallengeAuthenticatorRoute
   '/auth/challenge/backup-code': typeof AuthAuthChallengeBackupCodeRoute
@@ -260,6 +275,7 @@ export interface FileRoutesById {
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/setup-2fa': typeof AuthSetup2faRoute
+  '/_app/employees/$employeeId': typeof AppEmployeesEmployeeIdRoute
   '/_app/employees/new': typeof AppEmployeesNewRoute
   '/_app/projects/new': typeof AppProjectsNewRoute
   '/_auth/auth/challenge': typeof AuthAuthChallengeRouteWithChildren
@@ -269,6 +285,7 @@ export interface FileRoutesById {
   '/_settings/settings/profile': typeof SettingsSettingsProfileRoute
   '/_settings/settings/security': typeof SettingsSettingsSecurityRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_app/employees/': typeof AppEmployeesIndexRoute
   '/_settings/settings/': typeof SettingsSettingsIndexRoute
   '/_auth/auth/challenge/authenticator': typeof AuthAuthChallengeAuthenticatorRoute
   '/_auth/auth/challenge/backup-code': typeof AuthAuthChallengeBackupCodeRoute
@@ -290,6 +307,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/setup-2fa'
+    | '/employees/$employeeId'
     | '/employees/new'
     | '/projects/new'
     | '/auth/challenge'
@@ -299,6 +317,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/security'
     | '/api/auth/$'
+    | '/employees/'
     | '/settings/'
     | '/auth/challenge/authenticator'
     | '/auth/challenge/backup-code'
@@ -309,7 +328,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
-    | '/employees'
     | '/organizations'
     | '/projects'
     | '/timesheets'
@@ -318,6 +336,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/setup-2fa'
+    | '/employees/$employeeId'
     | '/employees/new'
     | '/projects/new'
     | '/settings/access-control'
@@ -326,6 +345,7 @@ export interface FileRouteTypes {
     | '/settings/profile'
     | '/settings/security'
     | '/api/auth/$'
+    | '/employees'
     | '/settings'
     | '/auth/challenge/authenticator'
     | '/auth/challenge/backup-code'
@@ -348,6 +368,7 @@ export interface FileRouteTypes {
     | '/_auth/login'
     | '/_auth/reset-password'
     | '/_auth/setup-2fa'
+    | '/_app/employees/$employeeId'
     | '/_app/employees/new'
     | '/_app/projects/new'
     | '/_auth/auth/challenge'
@@ -357,6 +378,7 @@ export interface FileRouteTypes {
     | '/_settings/settings/profile'
     | '/_settings/settings/security'
     | '/api/auth/$'
+    | '/_app/employees/'
     | '/_settings/settings/'
     | '/_auth/auth/challenge/authenticator'
     | '/_auth/auth/challenge/backup-code'
@@ -473,6 +495,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSetup2faRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_app/employees/': {
+      id: '/_app/employees/'
+      path: '/'
+      fullPath: '/employees/'
+      preLoaderRoute: typeof AppEmployeesIndexRouteImport
+      parentRoute: typeof AppEmployeesRoute
+    }
+    '/_app/employees/$employeeId': {
+      id: '/_app/employees/$employeeId'
+      path: '/$employeeId'
+      fullPath: '/employees/$employeeId'
+      preLoaderRoute: typeof AppEmployeesEmployeeIdRouteImport
+      parentRoute: typeof AppEmployeesRoute
+    }
     '/_app/employees/new': {
       id: '/_app/employees/new'
       path: '/new'
@@ -582,11 +618,15 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppEmployeesRouteChildren {
+  AppEmployeesEmployeeIdRoute: typeof AppEmployeesEmployeeIdRoute
   AppEmployeesNewRoute: typeof AppEmployeesNewRoute
+  AppEmployeesIndexRoute: typeof AppEmployeesIndexRoute
 }
 
 const AppEmployeesRouteChildren: AppEmployeesRouteChildren = {
+  AppEmployeesEmployeeIdRoute: AppEmployeesEmployeeIdRoute,
   AppEmployeesNewRoute: AppEmployeesNewRoute,
+  AppEmployeesIndexRoute: AppEmployeesIndexRoute,
 }
 
 const AppEmployeesRouteWithChildren = AppEmployeesRoute._addFileChildren(

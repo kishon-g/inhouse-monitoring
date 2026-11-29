@@ -5,16 +5,29 @@ import { resetEmployeeKeyProvider } from "#/server/crypto/key-provider";
 
 const mocks = vi.hoisted(() => ({
 	requireConcreteOrgScope: vi.fn(),
+	requireOrgScope: vi.fn(),
 	recordAuditLog: vi.fn(),
 	findEmployeeRoleById: vi.fn(),
 	insertEmployeeRole: vi.fn(),
 	findActiveEmployeeById: vi.fn(),
 	generateNextEmployeeCode: vi.fn(),
 	insertEncryptedEmployee: vi.fn(),
+	queryEmployeesPage: vi.fn(),
+	getEmployeeFilterOptionsFromDb: vi.fn(),
+	findActiveEmployeeDetailsById: vi.fn(),
+	softDeleteEmployeesByIds: vi.fn(),
+	getPresignedUrl: vi.fn(),
 }));
 
 vi.mock("#/server/auth/guards", () => ({
 	requireConcreteOrgScope: mocks.requireConcreteOrgScope,
+	requireOrgScope: mocks.requireOrgScope,
+}));
+
+vi.mock("#/integrations/storage", () => ({
+	getStorageProvider: () => ({
+		getPresignedUrl: mocks.getPresignedUrl,
+	}),
 }));
 
 vi.mock("#/server/audit/audit.service", () => ({
@@ -39,13 +52,24 @@ vi.mock("#/server/repositories/employee.repository", async (importOriginal) => {
 		findActiveEmployeeById: mocks.findActiveEmployeeById,
 		generateNextEmployeeCode: mocks.generateNextEmployeeCode,
 		insertEncryptedEmployee: mocks.insertEncryptedEmployee,
+		queryEmployeesPage: mocks.queryEmployeesPage,
+		getEmployeeFilterOptionsFromDb: mocks.getEmployeeFilterOptionsFromDb,
+		findActiveEmployeeDetailsById: mocks.findActiveEmployeeDetailsById,
+		softDeleteEmployeesByIds: mocks.softDeleteEmployeesByIds,
 	};
 });
 
+import enEmployees from "#/i18n/locales/en/employees.json";
+import siEmployees from "#/i18n/locales/si/employees.json";
+import taEmployees from "#/i18n/locales/ta/employees.json";
 import { encryptEmployeeTier1Fields } from "#/server/repositories/employee.repository";
 import {
 	createEmployee,
 	createEmployeeRole,
+	deleteEmployeesBulk,
+	getEmployeeDetails,
+	getEmployeeFilterOptions,
+	listEmployeesPaginated,
 	validateEmployeeUploadFile,
 } from "#/server/services/employee.service";
 
@@ -194,5 +218,131 @@ describe("employee.service (ADR-007 & ADR-010)", () => {
 		expect(() =>
 			validateEmployeeUploadFile("document", "application/pdf", 500_000),
 		).not.toThrow();
+	});
+
+	it("strips cross-org organizationIds for non-SUPER_ADMIN in listEmployeesPaginated", async () => {
+		mocks.requireOrgScope.mockResolvedValueOnce({
+			session: { user: { id: "admin-1", role: "ADMIN" } },
+			organizationId: "org-1",
+			isSuperAdmin: false,
+		});
+		mocks.queryEmployeesPage.mockResolvedValueOnce({
+			items: [],
+			totalCount: 0,
+			page: 1,
+			pageSize: 20,
+			totalPages: 1,
+		});
+
+		await listEmployeesPaginated({
+			page: 1,
+			pageSize: 20,
+			sortBy: "employeeCode",
+			sortDir: "asc",
+			search: "",
+			organizationIds: ["org-2"],
+			employeeRoleIds: [],
+			departments: [],
+			employmentStatuses: [],
+			employmentTypes: [],
+			workModes: [],
+			systemRoles: [],
+		});
+
+		expect(mocks.queryEmployeesPage).toHaveBeenCalledWith(
+			expect.objectContaining({
+				isSuperAdmin: false,
+				scopedOrganizationId: "org-1",
+				organizationIds: [],
+			}),
+		);
+	});
+
+	it("returns filter options scoped to caller tenant", async () => {
+		mocks.requireOrgScope.mockResolvedValueOnce({
+			session: { user: { id: "super-1", role: "SUPER_ADMIN" } },
+			organizationId: null,
+			isSuperAdmin: true,
+		});
+		mocks.getEmployeeFilterOptionsFromDb.mockResolvedValueOnce({
+			organizations: [{ id: "org-1", name: "Acme" }],
+			employeeRoles: [{ id: "role-1", name: "Engineer" }],
+			departments: ["Engineering"],
+		});
+
+		const opts = await getEmployeeFilterOptions();
+		expect(opts.organizations).toHaveLength(1);
+		expect(mocks.getEmployeeFilterOptionsFromDb).toHaveBeenCalledWith({
+			isSuperAdmin: true,
+			scopedOrganizationId: null,
+		});
+	});
+
+	it("signs avatar and attachment URLs in getEmployeeDetails", async () => {
+		mocks.requireOrgScope.mockResolvedValueOnce({
+			session: { user: { id: "admin-1", role: "ADMIN" } },
+			organizationId: "org-1",
+			isSuperAdmin: false,
+		});
+		mocks.findActiveEmployeeDetailsById.mockResolvedValueOnce({
+			id: "emp-1",
+			organizationId: "org-1",
+			avatarStorageKey: "orgs/org-1/employees/emp-1/avatar.png",
+			attachments: [
+				{
+					id: "att-1",
+					kind: "DOCUMENT",
+					storageKey: "orgs/org-1/employees/emp-1/id.pdf",
+					fileName: "id.pdf",
+					mimeType: "application/pdf",
+					sizeBytes: 1024,
+					createdAt: new Date(),
+				},
+			],
+		});
+		mocks.getPresignedUrl.mockResolvedValue("https://signed.example/file");
+
+		const details = await getEmployeeDetails("emp-1");
+		expect(details.avatarUrl).toBe("https://signed.example/file");
+		expect(details.attachments[0]?.downloadUrl).toBe(
+			"https://signed.example/file",
+		);
+	});
+
+	it("records employee.trashed audit logs for bulk delete", async () => {
+		mocks.requireOrgScope.mockResolvedValueOnce({
+			session: { user: { id: "admin-1", role: "ADMIN" } },
+			organizationId: "org-1",
+			isSuperAdmin: false,
+		});
+		mocks.softDeleteEmployeesByIds.mockResolvedValueOnce([
+			{ id: "emp-1", organizationId: "org-1", employeeCode: "EMP-0001" },
+			{ id: "emp-2", organizationId: "org-1", employeeCode: "EMP-0002" },
+		]);
+
+		const res = await deleteEmployeesBulk(["emp-1", "emp-2"]);
+		expect(res.deletedCount).toBe(2);
+		expect(mocks.recordAuditLog).toHaveBeenCalledTimes(2);
+	});
+
+	it("maintains 100% key parity across en, ta, and si employees.json", () => {
+		function collectKeys(obj: Record<string, unknown>, prefix = ""): string[] {
+			return Object.entries(obj)
+				.flatMap(([k, v]) => {
+					const path = prefix ? `${prefix}.${k}` : k;
+					if (v && typeof v === "object" && !Array.isArray(v)) {
+						return collectKeys(v as Record<string, unknown>, path);
+					}
+					return [path];
+				})
+				.sort();
+		}
+
+		const enKeys = collectKeys(enEmployees);
+		const taKeys = collectKeys(taEmployees);
+		const siKeys = collectKeys(siEmployees);
+
+		expect(taKeys).toEqual(enKeys);
+		expect(siKeys).toEqual(enKeys);
 	});
 });

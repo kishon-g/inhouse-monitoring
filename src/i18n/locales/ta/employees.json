@@ -1,9 +1,14 @@
 {
-	"title": "ஊழியர்கள்",
+	"title": "அனைத்து ஊழியர்கள்",
 	"addEmployee": "ஊழியர் சேர்",
 	"rolesTitle": "ஊழியர் பதவிகள்",
 	"addRole": "பதவி சேர்",
 	"empty": "ஊழியர்கள் எவரும் இல்லை.",
+	"emptyDescription": "பதவிகள், நேர அட்டவணைகள் மற்றும் திட்டங்களைக் கண்காணிக்க உங்கள் முதல் ஊழியரைச் சேர்க்கவும்.",
+	"emptyFiltered": "உங்கள் தேடல் அல்லது வடிகட்டிகளுக்கு பொருந்தும் ஊழியர்கள் இல்லை.",
+	"emptyFilteredDescription": "உங்கள் தேடலை மாற்றவும் அல்லது செயலில் உள்ள வடிகட்டிகளை அழிக்கவும்.",
+	"clearFilters": "வடிகட்டிகளை அழி",
+	"searchPlaceholder": "குறியீடு, பெயர், மின்னஞ்சல், தொலைபேசி, பதவி மூலம் தேடு...",
 	"sections": {
 		"identity": "அடையாளம் & கணக்கு",
 		"contact": "தொடர்பு & அவசர தகவல்",
@@ -43,11 +48,123 @@
 	"actions": {
 		"next": "அடுத்து",
 		"submit": "ஊழியரைச் சேமி",
+		"saveChanges": "மாற்றங்களைச் சேமி",
 		"cancel": "ரத்து செய்",
-		"createRole": "பதவியை உருவாக்கு"
+		"back": "பின்செல்",
+		"edit": "திருத்து",
+		"view": "பார்வையிடு",
+		"delete": "நீக்கு",
+		"deleteCount": "நீக்கு ({count})",
+		"createRole": "பதவியை உருவாக்கு",
+		"clearSearch": "தேடலை அழி",
+		"rowActions": "வரிசை செயல்கள்",
+		"selectAll": "அனைத்து வரிசைகளையும் தேர்ந்தெடு",
+		"selectRow": "வரிசையைத் தேர்ந்தெடு"
+	},
+	"columns": {
+		"select": "தேர்வு",
+		"actions": "செயல்கள்",
+		"employeeCode": "ஊழியர் எண்",
+		"employee": "ஊழியர்",
+		"organizationName": "நிறுவனம்",
+		"workEmail": "பணி மின்னஞ்சல்",
+		"primaryPhone": "முதன்மை தொலைபேசி",
+		"employeeRoleName": "ஊழியர் பதவி",
+		"systemRole": "கணினி பங்கு",
+		"department": "துறை",
+		"jobTitle": "பணிப் பெயர்",
+		"managerFullName": "மேலாளர்",
+		"employmentType": "வேலை வகை",
+		"workMode": "பணி முறை",
+		"employmentStatus": "நிலை",
+		"hireDate": "சேர்ந்த தேதி",
+		"workLocation": "பணி இடம்",
+		"weeklyHoursTarget": "வாராந்திர மணி",
+		"attachmentCount": "ஆவணங்கள்",
+		"createdAt": "உருவாக்கப்பட்ட தேதி",
+		"updatedAt": "மாற்றப்பட்ட தேதி"
+	},
+	"filters": {
+		"title": "வடிகட்டிகள்",
+		"tooltip": "வடிகட்டிகள்",
+		"clearAll": "அனைத்தையும் அழி",
+		"apply": "வடிகட்டிகளைப் பயன்படுத்து",
+		"searchOrganizations": "நிறுவனங்களைத் தேடு...",
+		"noOptions": "விருப்பங்கள் இல்லை",
+		"groups": {
+			"organization": "நிறுவனம்",
+			"employeeRole": "ஊழியர் பதவி",
+			"department": "துறை",
+			"employmentStatus": "வேலை நிலை",
+			"employmentType": "வேலை வகை",
+			"workMode": "பணி முறை",
+			"systemRole": "கணினி பங்கு"
+		}
+	},
+	"customColumns": {
+		"button": "நெடுவரிசைகள்",
+		"title": "நெடுவரிசைகளைத் தனிப்பயனாக்கு",
+		"description": "நெடுவரிசைகளை இழுத்து வரிசைப்படுத்தவும் அல்லது காட்சியை மாற்றவும்.",
+		"reset": "மீட்டமை",
+		"apply": "பயன்படுத்து",
+		"lockedHint": "பூட்டப்பட்டது",
+		"minOneWarning": "குறைந்தது ஒரு தரவு நெடுவரிசையாவது இயக்கத்தில் இருக்க வேண்டும்."
+	},
+	"documents": {
+		"title": "ஊழியர் ஆவணங்கள்",
+		"singleFile": "1 கோப்பு",
+		"multipleFiles": "{count} கோப்புகள்",
+		"openDrawer": "ஆவணங்களைப் பார்வையிடு",
+		"empty": "இந்த ஊழியருக்கு ஆவணங்கள் எதுவும் பதிவேற்றப்படவில்லை.",
+		"download": "பதிவிறக்கு",
+		"fullscreen": "முழுத்திரை",
+		"close": "மூடு"
+	},
+	"pagination": {
+		"range": "{total} இல் {from} - {to} வரிசைகள்",
+		"emptyRange": "0 இல் 0 வரிசைகள்",
+		"pageOf": "பக்கம் {page} / {totalPages}",
+		"rowsPerPage": "ஒரு பக்கத்திற்கு வரிசைகள்",
+		"previous": "முந்தைய",
+		"next": "அடுத்த"
+	},
+	"deleteDialog": {
+		"singleTitle": "ஊழியரை நீக்கு",
+		"singleDescription": "{name} ({code}) ஐ குப்பைக்கு நகர்த்தவா? நீக்கப்பட்ட பதிவுகள் 30 நாட்களுக்குத் தக்கவைக்கப்படும்.",
+		"bulkTitle": "தேர்ந்தெடுக்கப்பட்ட ஊழியர்களை நீக்கு",
+		"bulkDescription": "தேர்ந்தெடுக்கப்பட்ட {count} ஊழியர்களைக் குப்பைக்கு நகர்த்தவா? நீக்கப்பட்ட பதிவுகள் 30 நாட்களுக்குத் தக்கவைக்கப்படும்.",
+		"confirm": "நீக்கு"
+	},
+	"enums": {
+		"employmentType": {
+			"FULL_TIME": "முழு நேரம்",
+			"PART_TIME": "பகுதி நேரம்",
+			"CONTRACT": "ஒப்பந்தம்",
+			"INTERN": "பயிற்சியாளர்",
+			"FREELANCE": "சுயாதீன"
+		},
+		"workMode": {
+			"ONSITE": "அலுவலகம்",
+			"REMOTE": "தொலைநிலை",
+			"HYBRID": "கலப்பு"
+		},
+		"employmentStatus": {
+			"ACTIVE": "செயலில்",
+			"PROBATION": "தகுதிகாண்",
+			"ON_LEAVE": "விடுப்பில்",
+			"SUSPENDED": "இடைநீக்கம்",
+			"TERMINATED": "நிறுத்தப்பட்டது"
+		},
+		"systemRole": {
+			"ADMIN": "ADMIN",
+			"USER": "USER"
+		}
 	},
 	"toast": {
 		"created": "ஊழியர் சேமிக்கப்பட்டார்",
+		"updated": "ஊழியர் புதுப்பிக்கப்பட்டார்",
+		"deleted": "ஊழியர் குப்பைக்கு நகர்த்தப்பட்டார்",
+		"bulkDeleted": "{count} ஊழியர்கள் குப்பைக்கு நகர்த்தப்பட்டனர்",
 		"roleCreated": "ஊழியர் பதவி உருவாக்கப்பட்டது",
 		"error": "ஊழியரைச் சேமிக்க முடியவில்லை"
 	}

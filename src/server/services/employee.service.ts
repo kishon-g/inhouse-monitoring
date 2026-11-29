@@ -4,20 +4,30 @@ import {
 	ALLOWED_DOCUMENT_MIME_TYPES,
 	type CreateEmployeeInput,
 	type CreateEmployeeRoleInput,
+	type ListEmployeesQueryInput,
 	MAX_AVATAR_SIZE_BYTES,
 	MAX_DOCUMENT_SIZE_BYTES,
 	type UpdateEmployeeInput,
 	type UpdateEmployeeRoleInput,
 } from "#/features/employees/schemas";
+import { getStorageProvider } from "#/integrations/storage";
 import { recordAuditLog } from "#/server/audit/audit.service";
-import { requireConcreteOrgScope } from "#/server/auth/guards";
+import { requireConcreteOrgScope, requireOrgScope } from "#/server/auth/guards";
 import {
+	type EmployeeAttachmentRecord,
+	type EmployeeDetailsRecord,
 	type EmployeeDomainRecord,
+	type EmployeeFilterOptions,
+	type EmployeeTableRow,
 	findActiveEmployeeById,
+	findActiveEmployeeDetailsById,
 	generateNextEmployeeCode,
+	getEmployeeFilterOptionsFromDb,
 	insertEncryptedEmployee,
 	listActiveEmployeesByOrg,
+	queryEmployeesPage,
 	softDeleteEmployeeById,
+	softDeleteEmployeesByIds,
 	updateEncryptedEmployee,
 } from "#/server/repositories/employee.repository";
 import {
@@ -544,4 +554,141 @@ export async function deleteEmployee(
 	});
 
 	return { ok: true };
+}
+
+export interface EmployeeTableItem extends EmployeeTableRow {
+	avatarUrl: string | null;
+}
+
+export interface ListEmployeesPaginatedResult {
+	items: EmployeeTableItem[];
+	totalCount: number;
+	page: number;
+	pageSize: 10 | 20 | 50 | 100;
+	totalPages: number;
+}
+
+async function signStorageKeySafe(key: string | null): Promise<string | null> {
+	if (!key) return null;
+	try {
+		return await getStorageProvider().getPresignedUrl(key, 3600);
+	} catch {
+		return null;
+	}
+}
+
+export async function listEmployeesPaginated(
+	input: ListEmployeesQueryInput,
+): Promise<ListEmployeesPaginatedResult> {
+	const scope = await requireOrgScope(null, "employees.list.view");
+	const result = await queryEmployeesPage({
+		isSuperAdmin: scope.isSuperAdmin,
+		scopedOrganizationId: scope.organizationId,
+		page: input.page,
+		pageSize: input.pageSize,
+		sortBy: input.sortBy,
+		sortDir: input.sortDir,
+		search: input.search,
+		organizationIds: scope.isSuperAdmin ? input.organizationIds : [],
+		employeeRoleIds: input.employeeRoleIds,
+		departments: input.departments,
+		employmentStatuses: input.employmentStatuses,
+		employmentTypes: input.employmentTypes,
+		workModes: input.workModes,
+		systemRoles: input.systemRoles,
+	});
+
+	const items: EmployeeTableItem[] = await Promise.all(
+		result.items.map(async (item) => ({
+			...item,
+			avatarUrl: await signStorageKeySafe(item.avatarStorageKey),
+		})),
+	);
+
+	return {
+		...result,
+		items,
+	};
+}
+
+export async function getEmployeeFilterOptions(): Promise<EmployeeFilterOptions> {
+	const scope = await requireOrgScope(null, "employees.list.view");
+	return getEmployeeFilterOptionsFromDb({
+		isSuperAdmin: scope.isSuperAdmin,
+		scopedOrganizationId: scope.organizationId,
+	});
+}
+
+export interface SignedEmployeeAttachment extends EmployeeAttachmentRecord {
+	downloadUrl: string | null;
+}
+
+export interface EmployeeDetailsWithUrls extends EmployeeDetailsRecord {
+	avatarUrl: string | null;
+	attachments: SignedEmployeeAttachment[];
+}
+
+export async function getEmployeeDetails(
+	id: string,
+	targetOrganizationId?: string | null,
+): Promise<EmployeeDetailsWithUrls> {
+	const scope = await requireOrgScope(
+		targetOrganizationId,
+		"employees.list.view",
+	);
+	const record = await findActiveEmployeeDetailsById({
+		isSuperAdmin: scope.isSuperAdmin,
+		scopedOrganizationId: scope.organizationId,
+		id,
+	});
+	if (!record) {
+		throw new EmployeeDomainError("NOT_FOUND", "Employee not found.");
+	}
+
+	const [avatarUrl, attachments] = await Promise.all([
+		signStorageKeySafe(record.avatarStorageKey),
+		Promise.all(
+			record.attachments.map(async (att) => ({
+				...att,
+				downloadUrl: await signStorageKeySafe(att.storageKey),
+			})),
+		),
+	]);
+
+	return {
+		...record,
+		avatarUrl,
+		attachments,
+	};
+}
+
+export async function deleteEmployeesBulk(
+	ids: string[],
+	targetOrganizationId?: string | null,
+): Promise<{ deletedCount: number }> {
+	const scope = await requireOrgScope(targetOrganizationId, "employees.delete");
+	const deleted = await softDeleteEmployeesByIds({
+		isSuperAdmin: scope.isSuperAdmin,
+		scopedOrganizationId: scope.organizationId,
+		ids,
+		deletedBy: scope.session.user.id,
+	});
+
+	await Promise.all(
+		deleted.map((row) =>
+			recordAuditLog({
+				actorId: scope.session.user.id,
+				action: "employee.trashed",
+				resource: "employee",
+				resourceId: row.id,
+				metadata: {
+					organizationId: row.organizationId,
+					employeeCode: row.employeeCode,
+					retentionDays: 30,
+				},
+			}),
+		),
+	);
+
+	return { deletedCount: deleted.length };
 }
