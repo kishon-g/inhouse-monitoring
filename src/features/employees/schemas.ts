@@ -166,3 +166,64 @@ export const employeeIdSchema = z.object({
 	id: z.string().trim().min(1),
 	organizationId: z.string().trim().min(1).optional().nullable(),
 });
+
+export const EMPLOYEE_SORT_COLUMNS = [
+	"employeeCode",
+	"employee",
+	"organizationName",
+	"workEmail",
+	"primaryPhone",
+	"employeeRoleName",
+	"systemRole",
+	"department",
+	"jobTitle",
+	"managerFullName",
+	"employmentType",
+	"workMode",
+	"employmentStatus",
+	"hireDate",
+	"workLocation",
+	"weeklyHoursTarget",
+	"attachmentCount",
+	"createdAt",
+	"updatedAt",
+] as const;
+
+export type EmployeeSortColumn = (typeof EMPLOYEE_SORT_COLUMNS)[number];
+
+export const EMPLOYEE_PAGE_SIZES = [10, 20, 50, 100] as const;
+
+export const SYSTEM_ROLE_FILTERS = ["ADMIN", "USER"] as const;
+
+export const listEmployeesQuerySchema = z.object({
+	page: z.coerce.number().int().min(1).default(1),
+	pageSize: z.coerce
+		.number()
+		.int()
+		.refine((v): v is 10 | 20 | 50 | 100 =>
+			(EMPLOYEE_PAGE_SIZES as readonly number[]).includes(v),
+		)
+		.default(20),
+	sortBy: z.enum(EMPLOYEE_SORT_COLUMNS).default("employeeCode"),
+	sortDir: z.enum(["asc", "desc"]).default("asc"),
+	search: z.string().trim().max(200).default(""),
+	organizationIds: z.array(z.string().trim().min(1)).default([]),
+	employeeRoleIds: z.array(z.string().trim().min(1)).default([]),
+	departments: z.array(z.string().trim().min(1)).default([]),
+	employmentStatuses: z.array(z.enum(EMPLOYMENT_STATUSES)).default([]),
+	employmentTypes: z.array(z.enum(EMPLOYMENT_TYPES)).default([]),
+	workModes: z.array(z.enum(WORK_MODES)).default([]),
+	systemRoles: z.array(z.enum(SYSTEM_ROLE_FILTERS)).default([]),
+});
+
+export type ListEmployeesQueryInput = z.infer<typeof listEmployeesQuerySchema>;
+
+export const getEmployeeDetailsSchema = z.object({
+	id: z.string().trim().min(1),
+	organizationId: z.string().trim().min(1).optional().nullable(),
+});
+
+export const bulkDeleteEmployeesSchema = z.object({
+	ids: z.array(z.string().trim().min(1)).min(1).max(100),
+	organizationId: z.string().trim().min(1).optional().nullable(),
+});
