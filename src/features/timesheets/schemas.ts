@@ -154,3 +154,12 @@ export type ReviewTimesheetInput = z.infer<typeof reviewTimesheetSchema>;
 export const listTimesheetsSchema = z.object({
 	organizationId: z.string().trim().min(1).optional().nullable(),
 });
+
+export const exportTimesheetsSchema = z.object({
+	timesheetIds: z.array(z.string().trim().min(1)).min(1).max(100),
+	format: z.enum(["pdf", "xlsx"]),
+	source: z.enum(["my_table", "review_queue", "detail"]).default("my_table"),
+	organizationId: z.string().trim().min(1).optional().nullable(),
+});
+
+export type ExportTimesheetsInput = z.infer<typeof exportTimesheetsSchema>;

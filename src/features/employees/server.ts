@@ -4,6 +4,7 @@ import {
 	createEmployeeRoleSchema,
 	createEmployeeSchema,
 	employeeIdSchema,
+	exportEmployeesSchema,
 	getEmployeeDetailsSchema,
 	listEmployeesQuerySchema,
 	orgScopedListSchema,
@@ -19,6 +20,7 @@ import {
 	getEmployeeById,
 	getEmployeeDetails,
 	getEmployeeFilterOptions,
+	getEmployeesForExport,
 	listEmployeeRoles,
 	listEmployeesPaginated,
 	updateEmployee,
@@ -95,4 +97,10 @@ export const deleteEmployeeFn = createServerFn({ method: "POST" })
 	.validator(employeeIdSchema)
 	.handler(async ({ data }) => {
 		return deleteEmployee(data.id, data.organizationId);
+	});
+
+export const getEmployeesForExportFn = createServerFn({ method: "POST" })
+	.validator(exportEmployeesSchema)
+	.handler(async ({ data }) => {
+		return getEmployeesForExport(data);
 	});
