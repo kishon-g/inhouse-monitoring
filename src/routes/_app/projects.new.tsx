@@ -45,10 +45,11 @@ function NewProjectPage() {
 	const [designerIds, setDesignerIds] = useState<string[]>([]);
 	const [qaIds, setQaIds] = useState<string[]>([]);
 
-	const { data: employees = [] } = useQuery({
-		queryKey: ["employees"],
-		queryFn: () => listEmployeesFn({ data: {} }),
+	const { data: employeesPage } = useQuery({
+		queryKey: ["employees", "project-select"],
+		queryFn: () => listEmployeesFn({ data: { page: 1, pageSize: 100 } }),
 	});
+	const employees = employeesPage?.items ?? [];
 
 	const createMutation = useMutation({
 		mutationFn: () =>

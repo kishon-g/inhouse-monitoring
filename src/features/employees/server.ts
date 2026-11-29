@@ -1,8 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
+	bulkDeleteEmployeesSchema,
 	createEmployeeRoleSchema,
 	createEmployeeSchema,
 	employeeIdSchema,
+	getEmployeeDetailsSchema,
+	listEmployeesQuerySchema,
 	orgScopedListSchema,
 	updateEmployeeRoleSchema,
 	updateEmployeeSchema,
@@ -12,9 +15,12 @@ import {
 	createEmployeeRole,
 	deleteEmployee,
 	deleteEmployeeRole,
+	deleteEmployeesBulk,
 	getEmployeeById,
+	getEmployeeDetails,
+	getEmployeeFilterOptions,
 	listEmployeeRoles,
-	listEmployees,
+	listEmployeesPaginated,
 	updateEmployee,
 	updateEmployeeRole,
 } from "#/server/services/employee.service";
@@ -44,9 +50,27 @@ export const deleteEmployeeRoleFn = createServerFn({ method: "POST" })
 	});
 
 export const listEmployeesFn = createServerFn({ method: "POST" })
-	.validator(orgScopedListSchema)
+	.validator(listEmployeesQuerySchema)
 	.handler(async ({ data }) => {
-		return listEmployees(data.organizationId);
+		return listEmployeesPaginated(data);
+	});
+
+export const getEmployeeFilterOptionsFn = createServerFn({
+	method: "GET",
+}).handler(async () => {
+	return getEmployeeFilterOptions();
+});
+
+export const getEmployeeDetailsFn = createServerFn({ method: "POST" })
+	.validator(getEmployeeDetailsSchema)
+	.handler(async ({ data }) => {
+		return getEmployeeDetails(data.id, data.organizationId);
+	});
+
+export const deleteEmployeesBulkFn = createServerFn({ method: "POST" })
+	.validator(bulkDeleteEmployeesSchema)
+	.handler(async ({ data }) => {
+		return deleteEmployeesBulk(data.ids, data.organizationId);
 	});
 
 export const getEmployeeByIdFn = createServerFn({ method: "POST" })
