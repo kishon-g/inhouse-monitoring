@@ -97,3 +97,10 @@ Authorized users with `employees.export` SHALL be able to export selected employ
 #### Scenario: Admin exports selected employees honoring Custom Columns
 - **WHEN** an `ADMIN` selects 2 employees in `/employees` and exports to Excel or PDF
 - **THEN** only visible exportable columns in the user's configured order are included, `actions`/`attachmentCount`/`createdAt`/`updatedAt` are excluded, and `employee.exported` is logged
+
+### Requirement: Soft Delete & Optional Permanent Delete for Employees and Roles
+Deleting an employee (single or bulk) or employee role SHALL soft-delete to Trash by default (`<entity>.trashed` audit log) and SHALL permanently delete only when `permanent: true` is passed by a caller with `trash.permanent_delete` (`<entity>.permanently_deleted` audit log with storage cleanup).
+
+#### Scenario: Employee soft delete hides from active queries
+- **WHEN** an employee is soft-deleted
+- **THEN** they are excluded from `listEmployees`, `getEmployeeDetails`, `getEmployeesForExport`, and project member selectors.

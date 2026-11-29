@@ -57,6 +57,7 @@ const GROUP_LABEL_KEYS: Record<
 	account: "accessControl.groups.account",
 	accessControl: "accessControl.groups.accessControl",
 	audit: "accessControl.groups.audit",
+	trash: "accessControl.groups.trash",
 };
 
 const ROLE_LABEL_KEYS: Record<UserRole, TranslationKey<"settings">> = {

@@ -13,7 +13,12 @@ import {
 } from "#/features/employees/schemas";
 import { getStorageProvider } from "#/integrations/storage";
 import { recordAuditLog } from "#/server/audit/audit.service";
-import { requireConcreteOrgScope, requireOrgScope } from "#/server/auth/guards";
+import {
+	AuthError,
+	requireConcreteOrgScope,
+	requireOrgScope,
+} from "#/server/auth/guards";
+import { hasRolePermission } from "#/server/permissions/rbac";
 import {
 	type EmployeeAttachmentRecord,
 	type EmployeeDetailsRecord,
@@ -41,6 +46,11 @@ import {
 	softDeleteEmployeeRoleById,
 	updateEmployeeRoleById,
 } from "#/server/repositories/employee-role.repository";
+import {
+	hardDeleteEmployeeInDb,
+	hardDeleteEmployeeRoleInDb,
+} from "#/server/repositories/trash.repository";
+import { deleteStorageKeysBestEffort } from "#/server/services/trash.service";
 
 export class EmployeeDomainError extends Error {
 	readonly code:
@@ -276,11 +286,43 @@ export async function updateEmployeeRole(
 export async function deleteEmployeeRole(
 	id: string,
 	targetOrganizationId?: string | null,
+	options?: { permanent?: boolean },
 ): Promise<{ ok: true }> {
 	const { session, organizationId } = await requireConcreteOrgScope(
 		targetOrganizationId,
 		"employees.roles.manage",
 	);
+
+	if (options?.permanent) {
+		const canPermanent = await hasRolePermission(
+			session.user.role,
+			"trash.permanent_delete",
+		);
+		if (!canPermanent) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const deleted = await hardDeleteEmployeeRoleInDb(id, organizationId, false);
+		if (!deleted) {
+			throw new EmployeeDomainError("NOT_FOUND", "Employee role not found.");
+		}
+		await recordAuditLog({
+			actorId: session.user.id,
+			action: "employee_role.permanently_deleted",
+			resource: "employee_role",
+			resourceId: id,
+			metadata: {
+				organizationId,
+				entityType: "employee_role",
+				bulk: false,
+				count: 1,
+				recordCodes: [deleted.recordCode],
+				deletedStorageCount: 0,
+				fromTrash: false,
+			},
+		});
+		return { ok: true };
+	}
+
 	const ok = await softDeleteEmployeeRoleById(
 		organizationId,
 		id,
@@ -295,7 +337,13 @@ export async function deleteEmployeeRole(
 		action: "employee_role.trashed",
 		resource: "employee_role",
 		resourceId: id,
-		metadata: { organizationId, retentionDays: 30 },
+		metadata: {
+			organizationId,
+			entityType: "employee_role",
+			bulk: false,
+			count: 1,
+			retentionDays: 30,
+		},
 	});
 
 	return { ok: true };
@@ -538,11 +586,46 @@ export async function updateEmployee(
 export async function deleteEmployee(
 	id: string,
 	targetOrganizationId?: string | null,
+	options?: { permanent?: boolean },
 ): Promise<{ ok: true }> {
 	const { session, organizationId } = await requireConcreteOrgScope(
 		targetOrganizationId,
 		"employees.delete",
 	);
+
+	if (options?.permanent) {
+		const canPermanent = await hasRolePermission(
+			session.user.role,
+			"trash.permanent_delete",
+		);
+		if (!canPermanent) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const deleted = await hardDeleteEmployeeInDb(id, organizationId, false);
+		if (!deleted) {
+			throw new EmployeeDomainError("NOT_FOUND", "Employee not found.");
+		}
+		const deletedStorageCount = await deleteStorageKeysBestEffort(
+			deleted.storageKeys,
+		);
+		await recordAuditLog({
+			actorId: session.user.id,
+			action: "employee.permanently_deleted",
+			resource: "employee",
+			resourceId: id,
+			metadata: {
+				organizationId,
+				entityType: "employee",
+				bulk: false,
+				count: 1,
+				recordCodes: [deleted.recordCode],
+				deletedStorageCount,
+				fromTrash: false,
+			},
+		});
+		return { ok: true };
+	}
+
 	const ok = await softDeleteEmployeeById(organizationId, id, session.user.id);
 	if (!ok) {
 		throw new EmployeeDomainError("NOT_FOUND", "Employee not found.");
@@ -553,7 +636,13 @@ export async function deleteEmployee(
 		action: "employee.trashed",
 		resource: "employee",
 		resourceId: id,
-		metadata: { organizationId, retentionDays: 30 },
+		metadata: {
+			organizationId,
+			entityType: "employee",
+			bulk: false,
+			count: 1,
+			retentionDays: 30,
+		},
 	});
 
 	return { ok: true };
@@ -668,8 +757,54 @@ export async function getEmployeeDetails(
 export async function deleteEmployeesBulk(
 	ids: string[],
 	targetOrganizationId?: string | null,
+	options?: { permanent?: boolean },
 ): Promise<{ deletedCount: number }> {
 	const scope = await requireOrgScope(targetOrganizationId, "employees.delete");
+
+	if (options?.permanent) {
+		const canPermanent = await hasRolePermission(
+			scope.session.user.role,
+			"trash.permanent_delete",
+		);
+		if (!canPermanent) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const storageKeys: string[] = [];
+		const recordCodes: string[] = [];
+		let deletedCount = 0;
+		for (const id of ids) {
+			const deleted = await hardDeleteEmployeeInDb(
+				id,
+				scope.organizationId,
+				false,
+			);
+			if (deleted) {
+				deletedCount++;
+				recordCodes.push(deleted.recordCode);
+				storageKeys.push(...deleted.storageKeys);
+			}
+		}
+		const deletedStorageCount = await deleteStorageKeysBestEffort(storageKeys);
+		if (deletedCount > 0) {
+			await recordAuditLog({
+				actorId: scope.session.user.id,
+				action: "employee.permanently_deleted",
+				resource: "employee",
+				resourceId: deletedCount === 1 ? ids[0] : "bulk",
+				metadata: {
+					organizationId: scope.organizationId,
+					entityType: "employee",
+					bulk: deletedCount > 1,
+					count: deletedCount,
+					recordCodes,
+					deletedStorageCount,
+					fromTrash: false,
+				},
+			});
+		}
+		return { deletedCount };
+	}
+
 	const deleted = await softDeleteEmployeesByIds({
 		isSuperAdmin: scope.isSuperAdmin,
 		scopedOrganizationId: scope.organizationId,

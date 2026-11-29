@@ -6,6 +6,7 @@ import type organizationsEn from "#/i18n/locales/en/organizations.json";
 import type projectsEn from "#/i18n/locales/en/projects.json";
 import type settingsEn from "#/i18n/locales/en/settings.json";
 import type timesheetsEn from "#/i18n/locales/en/timesheets.json";
+import type trashEn from "#/i18n/locales/en/trash.json";
 
 export interface TranslationNamespaces {
 	common: typeof commonEn;
@@ -16,6 +17,7 @@ export interface TranslationNamespaces {
 	employees: typeof employeesEn;
 	projects: typeof projectsEn;
 	timesheets: typeof timesheetsEn;
+	trash: typeof trashEn;
 }
 
 export type Namespace = keyof TranslationNamespaces;

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Building2, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DeleteWithTrashDialog } from "#/components/shared/delete-with-trash-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -58,10 +59,17 @@ function OrganizationsPage() {
 		},
 	});
 
+	const [deleteTarget, setDeleteTarget] = useState<{
+		id: string;
+		name: string;
+	} | null>(null);
+
 	const deleteMutation = useMutation({
-		mutationFn: (id: string) => deleteOrganizationFn({ data: { id } }),
+		mutationFn: (vars: { id: string; permanent: boolean }) =>
+			deleteOrganizationFn({ data: vars }),
 		onSuccess: () => {
 			toast.success(t("toast.deleted"));
+			setDeleteTarget(null);
 			void queryClient.invalidateQueries({ queryKey: ["organizations"] });
 		},
 		onError: () => toast.error(t("toast.error")),
@@ -158,7 +166,7 @@ function OrganizationsPage() {
 								variant="ghost"
 								size="icon"
 								aria-label={t("actions.delete")}
-								onClick={() => deleteMutation.mutate(org.id)}
+								onClick={() => setDeleteTarget({ id: org.id, name: org.name })}
 								disabled={deleteMutation.isPending}
 							>
 								<Trash2 className="size-4 text-destructive" />
@@ -167,6 +175,21 @@ function OrganizationsPage() {
 					))}
 				</div>
 			)}
+
+			<DeleteWithTrashDialog
+				open={Boolean(deleteTarget)}
+				onOpenChange={(open) => {
+					if (!open) setDeleteTarget(null);
+				}}
+				title={t("actions.delete")}
+				itemLabel={deleteTarget?.name}
+				loading={deleteMutation.isPending}
+				onConfirm={(permanent) => {
+					if (deleteTarget) {
+						deleteMutation.mutate({ id: deleteTarget.id, permanent });
+					}
+				}}
+			/>
 		</div>
 	);
 }

@@ -6,7 +6,8 @@ import {
 	type UpdateOrganizationInput,
 } from "#/features/organizations/schemas";
 import { recordAuditLog } from "#/server/audit/audit.service";
-import { requirePermission } from "#/server/auth/guards";
+import { AuthError, requirePermission } from "#/server/auth/guards";
+import { hasRolePermission } from "#/server/permissions/rbac";
 import {
 	findOrganizationById,
 	findOrganizationBySlug,
@@ -16,6 +17,8 @@ import {
 	softDeleteOrganizationById,
 	updateOrganizationById,
 } from "#/server/repositories/organization.repository";
+import { hardDeleteOrganizationInDb } from "#/server/repositories/trash.repository";
+import { deleteStorageKeysBestEffort } from "#/server/services/trash.service";
 
 export class OrganizationError extends Error {
 	readonly code:
@@ -133,8 +136,45 @@ export async function updateOrganization(
 	return updated;
 }
 
-export async function deleteOrganization(id: string): Promise<{ ok: true }> {
+export async function deleteOrganization(
+	id: string,
+	options?: { permanent?: boolean },
+): Promise<{ ok: true }> {
 	const session = await requirePermission("organizations.manage");
+
+	if (options?.permanent) {
+		const canPermanent = await hasRolePermission(
+			session.user.role,
+			"trash.permanent_delete",
+		);
+		if (!canPermanent) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const deleted = await hardDeleteOrganizationInDb(id, false);
+		if (!deleted) {
+			throw new OrganizationError("NOT_FOUND", "Organization not found.");
+		}
+		const deletedStorageCount = await deleteStorageKeysBestEffort(
+			deleted.storageKeys,
+		);
+		await recordAuditLog({
+			actorId: session.user.id,
+			action: "organization.permanently_deleted",
+			resource: "organization",
+			resourceId: id,
+			metadata: {
+				organizationId: id,
+				entityType: "organization",
+				bulk: false,
+				count: 1,
+				recordCodes: [deleted.recordCode],
+				deletedStorageCount,
+				fromTrash: false,
+			},
+		});
+		return { ok: true };
+	}
+
 	const deleted = await softDeleteOrganizationById(id, session.user.id);
 	if (!deleted) {
 		throw new OrganizationError("NOT_FOUND", "Organization not found.");
@@ -145,7 +185,13 @@ export async function deleteOrganization(id: string): Promise<{ ok: true }> {
 		action: "organization.trashed",
 		resource: "organization",
 		resourceId: id,
-		metadata: { retentionDays: 30 },
+		metadata: {
+			organizationId: id,
+			entityType: "organization",
+			bulk: false,
+			count: 1,
+			retentionDays: 30,
+		},
 	});
 
 	return { ok: true };

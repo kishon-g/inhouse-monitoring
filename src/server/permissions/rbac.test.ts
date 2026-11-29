@@ -63,7 +63,7 @@ describe("RBAC Feature Registry & Evaluation", () => {
 
 	it("defines explicit defaults for all 3 roles and an acyclic parent graph", () => {
 		const seenKeys = new Set<string>();
-		expect(FEATURE_PERMISSION_REGISTRY.length).toBe(32);
+		expect(FEATURE_PERMISSION_REGISTRY.length).toBe(35);
 
 		for (const entry of FEATURE_PERMISSION_REGISTRY) {
 			expect(seenKeys.has(entry.key)).toBe(false);

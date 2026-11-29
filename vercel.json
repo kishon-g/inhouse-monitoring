@@ -1,7 +1,13 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "tanstack-start",
-  "git": {
-    "deploymentEnabled": false
-  }
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"framework": "tanstack-start",
+	"git": {
+		"deploymentEnabled": false
+	},
+	"crons": [
+		{
+			"path": "/api/cron/purge-trash",
+			"schedule": "0 2 * * *"
+		}
+	]
 }
