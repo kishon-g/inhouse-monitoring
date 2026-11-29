@@ -4,8 +4,6 @@
 	"reviewQueue": "Approvals",
 	"empty": "No timesheets yet.",
 	"fields": {
-		"periodStart": "Period Start",
-		"periodEnd": "Period End",
 		"workDate": "Date",
 		"fromTime": "From Time",
 		"toTime": "To Time",

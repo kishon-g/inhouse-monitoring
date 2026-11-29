@@ -27,6 +27,7 @@
 		"title": "மேலோட்டம்",
 		"filters": {
 			"allOrganizations": "அனைத்து நிறுவனங்கள்",
+			"organization": "நிறுவனம்",
 			"dateFrom": "தொடக்கம்",
 			"dateTo": "முடிவு",
 			"clear": "வடிகட்டிகளை அழி",

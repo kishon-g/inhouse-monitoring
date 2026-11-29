@@ -27,6 +27,7 @@
 		"title": "Overview",
 		"filters": {
 			"allOrganizations": "All Organizations",
+			"organization": "Organization",
 			"dateFrom": "From",
 			"dateTo": "To",
 			"clear": "Clear filters",
