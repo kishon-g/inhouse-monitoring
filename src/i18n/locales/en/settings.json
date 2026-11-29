@@ -535,6 +535,18 @@
 			"settings_audit_logs_export": {
 				"title": "Export audit logs",
 				"description": "Export filtered audit logs as PDF or Excel (.xlsx) files."
+			},
+			"employees_export": {
+				"title": "Export employees",
+				"description": "Export selected employee records or individual dossiers as PDF or Excel (.xlsx) files."
+			},
+			"timesheets_export_own": {
+				"title": "Export own timesheets",
+				"description": "Export your own timesheet periods as PDF or Excel (.xlsx) files."
+			},
+			"timesheets_export_org": {
+				"title": "Export organization timesheets",
+				"description": "Export team and organization timesheets within your organization scope as PDF or Excel (.xlsx) files."
 			}
 		}
 	},

@@ -4,6 +4,7 @@ import {
 	ALLOWED_DOCUMENT_MIME_TYPES,
 	type CreateEmployeeInput,
 	type CreateEmployeeRoleInput,
+	type ExportEmployeesInput,
 	type ListEmployeesQueryInput,
 	MAX_AVATAR_SIZE_BYTES,
 	MAX_DOCUMENT_SIZE_BYTES,
@@ -17,10 +18,12 @@ import {
 	type EmployeeAttachmentRecord,
 	type EmployeeDetailsRecord,
 	type EmployeeDomainRecord,
+	type EmployeeExportRecord,
 	type EmployeeFilterOptions,
 	type EmployeeTableRow,
 	findActiveEmployeeById,
 	findActiveEmployeeDetailsById,
+	findActiveEmployeesForExport,
 	generateNextEmployeeCode,
 	getEmployeeFilterOptionsFromDb,
 	insertEncryptedEmployee,
@@ -691,4 +694,43 @@ export async function deleteEmployeesBulk(
 	);
 
 	return { deletedCount: deleted.length };
+}
+
+export async function getEmployeesForExport(
+	input: ExportEmployeesInput,
+): Promise<{
+	items: EmployeeExportRecord[];
+	exportedBy: string;
+}> {
+	const scope = await requireOrgScope(input.organizationId, "employees.export");
+	const items = await findActiveEmployeesForExport({
+		isSuperAdmin: scope.isSuperAdmin,
+		scopedOrganizationId: scope.organizationId,
+		ids: input.ids,
+	});
+
+	if (items.length === 0) {
+		throw new EmployeeDomainError("NOT_FOUND", "No matching employees found.");
+	}
+
+	await recordAuditLog({
+		actorId: scope.session.user.id,
+		actorEmail: scope.session.user.email,
+		actorRole: scope.session.user.role,
+		action: "employee.exported",
+		resource: "employee",
+		resourceId: items.length === 1 ? items[0].id : "bulk",
+		metadata: {
+			organizationId: scope.organizationId ?? items[0].organizationId,
+			format: input.format,
+			source: input.source,
+			count: items.length,
+			employeeCodes: items.map((e) => e.employeeCode),
+		},
+	});
+
+	return {
+		items,
+		exportedBy: scope.session.user.name || scope.session.user.email,
+	};
 }

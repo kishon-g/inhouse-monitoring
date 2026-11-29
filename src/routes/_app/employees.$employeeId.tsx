@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
 import { z } from "zod";
+import { ExportDropdownButton } from "#/components/shared/export-menu";
 import { Badge } from "#/components/ui/badge";
 import {
 	Breadcrumb,
@@ -11,10 +14,19 @@ import {
 	BreadcrumbSeparator,
 } from "#/components/ui/breadcrumb";
 import { Skeleton } from "#/components/ui/skeleton";
+import {
+	getDefaultColumnPreferences,
+	loadColumnPreferences,
+} from "#/features/employees/components/employee-columns";
 import { EmployeeForm } from "#/features/employees/components/employee-form";
-import { getEmployeeDetailsFn } from "#/features/employees/server";
+import { buildEmployeeExportConfig } from "#/features/employees/export/employee-export-adapter";
+import {
+	getEmployeeDetailsFn,
+	getEmployeesForExportFn,
+} from "#/features/employees/server";
 import { usePermissions } from "#/features/permissions/context";
 import { useTranslations } from "#/i18n";
+import { type ExportFormat, exportData } from "#/lib/export";
 
 const searchSchema = z.object({
 	mode: z.enum(["view", "edit"]).optional(),
@@ -30,10 +42,13 @@ function EmployeeDetailsPage() {
 	const { mode = "view" } = Route.useSearch();
 	const navigate = useNavigate();
 	const t = useTranslations("employees");
-	const { can } = usePermissions();
+	const { can, role } = usePermissions();
+	const [isExporting, setIsExporting] = useState(false);
 
 	const effectiveMode =
 		mode === "edit" && can("employees.edit") ? "edit" : "view";
+	const canExport = effectiveMode === "view" && can("employees.export");
+	const isSuperAdmin = role === "SUPER_ADMIN";
 
 	const { data, isLoading } = useQuery({
 		queryKey: ["employee-details", employeeId],
@@ -57,6 +72,39 @@ function EmployeeDetailsPage() {
 
 	const fullName = `${data.firstName} ${data.lastName}`.trim();
 
+	async function handleExport(format: ExportFormat) {
+		if (!data || isExporting) return;
+		setIsExporting(true);
+		try {
+			const res = await getEmployeesForExportFn({
+				data: {
+					ids: [data.id],
+					format,
+					source: "details",
+					organizationId: data.organizationId,
+				},
+			});
+			const prefs = loadColumnPreferences(isSuperAdmin);
+			const defaults = getDefaultColumnPreferences(isSuperAdmin);
+			const visibleCols = (
+				prefs.order.length > 0 ? prefs.order : defaults.order
+			).filter((id) => !prefs.hidden.includes(id));
+
+			const config = buildEmployeeExportConfig({
+				rows: res.items,
+				visibleColumnIds: visibleCols,
+				isSuperAdmin,
+				generatedBy: res.exportedBy,
+			});
+			await exportData(format, config);
+			toast.success(t("export.successToast"));
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : t("export.errorToast"));
+		} finally {
+			setIsExporting(false);
+		}
+	}
+
 	return (
 		<div className="space-y-6 p-6">
 			<div className="flex flex-wrap items-center justify-between gap-3">
@@ -74,9 +122,22 @@ function EmployeeDetailsPage() {
 					</BreadcrumbList>
 				</Breadcrumb>
 
-				<Badge variant="outline" className="text-sm font-medium tabular-nums">
-					{data.employeeCode}
-				</Badge>
+				<div className="flex items-center gap-2">
+					{canExport ? (
+						<ExportDropdownButton
+							labels={{
+								button: t("export.button"),
+								pdf: t("export.pdf"),
+								excel: t("export.excel"),
+							}}
+							isExporting={isExporting}
+							onExport={(format) => void handleExport(format)}
+						/>
+					) : null}
+					<Badge variant="outline" className="text-sm font-medium tabular-nums">
+						{data.employeeCode}
+					</Badge>
+				</div>
 			</div>
 
 			<EmployeeForm

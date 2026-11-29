@@ -55,6 +55,16 @@ export interface ExportPdfLabels {
 	pageOf: (pageNumber: number, totalPages: number) => string;
 }
 
+export interface ExportReportHeaderField {
+	label: string;
+	value: string;
+}
+
+export interface ExportSummaryFooterSection {
+	title: string;
+	items: Array<{ label: string; value: string }>;
+}
+
 export interface ExportDocumentConfig<T> {
 	/** Document title shown in PDF header */
 	title: string;
@@ -75,6 +85,14 @@ export interface ExportDocumentConfig<T> {
 		code?: string;
 		heading: string;
 	};
+	/** Force tabular PDF layout even when rows.length === 1 (e.g. Timesheet reports) */
+	forceTableLayout?: boolean;
+	/** Optional structured metadata block rendered above the table in PDF and Excel */
+	reportHeaderFields?: ExportReportHeaderField[];
+	/** Optional bold bottom summary row keyed by column id */
+	totalsRow?: Record<string, string>;
+	/** Optional summary breakdown sections rendered below the table */
+	summaryFooterSections?: ExportSummaryFooterSection[];
 	/** Records to export */
 	rows: T[];
 	/** Optional metadata printed in PDF header/footer */

@@ -17,6 +17,10 @@ import {
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmActionDialog } from "#/components/shared/confirm-action-dialog";
+import {
+	ExportDropdownButton,
+	ExportSubMenu,
+} from "#/components/shared/export-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -83,6 +87,10 @@ import {
 	EmployeesFilterDrawer,
 } from "#/features/employees/components/employees-filter-drawer";
 import {
+	buildEmployeeExportConfig,
+	getExportableEmployeeColumnIds,
+} from "#/features/employees/export/employee-export-adapter";
+import {
 	EMPLOYEE_PAGE_SIZES,
 	type EmployeeSortColumn,
 } from "#/features/employees/schemas";
@@ -90,10 +98,12 @@ import {
 	deleteEmployeeFn,
 	deleteEmployeesBulkFn,
 	getEmployeeFilterOptionsFn,
+	getEmployeesForExportFn,
 	listEmployeesFn,
 } from "#/features/employees/server";
 import { usePermissions } from "#/features/permissions/context";
 import { useTranslations } from "#/i18n";
+import { type ExportFormat, exportData } from "#/lib/export";
 import type { EmployeeTableItem } from "#/server/services/employee.service";
 
 interface EmployeesDataTableProps {
@@ -172,6 +182,7 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 	const canCreate = can("employees.create");
 	const canEdit = can("employees.edit");
 	const canDelete = can("employees.delete");
+	const canExport = can("employees.export");
 
 	const [page, setPage] = useState(1);
 	const [pageSize, setPageSize] = useState<10 | 20 | 50 | 100>(20);
@@ -193,6 +204,7 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 		null,
 	);
 	const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+	const [isExporting, setIsExporting] = useState(false);
 
 	const [columnPrefs, setColumnPrefs] = useState<EmployeeColumnPreferences>(
 		() => loadColumnPreferences(isSuperAdmin),
@@ -326,6 +338,40 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 		setPage(1);
 	}
 
+	async function handleExport(
+		ids: string[],
+		format: ExportFormat,
+		source: "table" | "row",
+	) {
+		if (ids.length === 0 || isExporting) return;
+		const exportableCols = getExportableEmployeeColumnIds(
+			visibleColumns,
+			isSuperAdmin,
+		);
+		if (exportableCols.length === 0) {
+			toast.warning(t("export.noColumnsWarning"));
+			return;
+		}
+		setIsExporting(true);
+		try {
+			const res = await getEmployeesForExportFn({
+				data: { ids, format, source },
+			});
+			const config = buildEmployeeExportConfig({
+				rows: res.items,
+				visibleColumnIds: visibleColumns,
+				isSuperAdmin,
+				generatedBy: res.exportedBy,
+			});
+			await exportData(format, config);
+			toast.success(t("export.successToast"));
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : t("export.errorToast"));
+		} finally {
+			setIsExporting(false);
+		}
+	}
+
 	function renderSortIcon(column: EmployeeSortColumn) {
 		if (sortBy !== column) {
 			return <ArrowUpDown className="size-3.5 text-muted-foreground/60" />;
@@ -378,6 +424,19 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 								>
 									{t("actions.edit")}
 								</DropdownMenuItem>
+							) : null}
+							{canExport ? (
+								<ExportSubMenu
+									labels={{
+										button: t("export.button"),
+										pdf: t("export.pdf"),
+										excel: t("export.excel"),
+									}}
+									disabled={isExporting}
+									onExport={(format) =>
+										void handleExport([row.id], format, "row")
+									}
+								/>
 							) : null}
 							{canDelete ? (
 								<DropdownMenuItem
@@ -598,6 +657,26 @@ export function EmployeesDataTable({ isSuperAdmin }: EmployeesDataTableProps) {
 				</div>
 
 				<div className="flex items-center gap-2">
+					{canExport ? (
+						<ExportDropdownButton
+							labels={{
+								button:
+									selectedIds.length > 0
+										? t("export.buttonCount").replace(
+												"{count}",
+												String(selectedIds.length),
+											)
+										: t("export.button"),
+								pdf: t("export.pdf"),
+								excel: t("export.excel"),
+							}}
+							disabled={selectedIds.length === 0}
+							isExporting={isExporting}
+							onExport={(format) =>
+								void handleExport(selectedIds, format, "table")
+							}
+						/>
+					) : null}
 					<Button
 						type="button"
 						variant="outline"

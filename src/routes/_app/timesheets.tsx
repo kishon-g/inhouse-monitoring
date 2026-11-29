@@ -3,8 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Plus, Send, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ExportDropdownButton } from "#/components/shared/export-menu";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
+import { Checkbox } from "#/components/ui/checkbox";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import {
@@ -14,12 +16,15 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { usePermissions } from "#/features/permissions/context";
+import { buildTimesheetExportConfig } from "#/features/timesheets/export/timesheet-export-adapter";
 import {
 	computeDurationMinutes,
 	TIMESHEET_WORK_TYPES,
 	type TimesheetEntryInput,
 } from "#/features/timesheets/schemas";
 import {
+	getTimesheetsForExportFn,
 	listMyAssignedProjectsFn,
 	listMyTimesheetsFn,
 	listReviewQueueTimesheetsFn,
@@ -28,6 +33,7 @@ import {
 	submitTimesheetFn,
 } from "#/features/timesheets/server";
 import { useTranslations } from "#/i18n";
+import { type ExportFormat, exportData } from "#/lib/export";
 
 export const Route = createFileRoute("/_app/timesheets")({
 	component: TimesheetsPage,
@@ -43,8 +49,15 @@ type DraftEntryRow = TimesheetEntryInput & { rowId: string };
 
 function TimesheetsPage() {
 	const t = useTranslations("timesheets");
+	const { can } = usePermissions();
 	const queryClient = useQueryClient();
 	const today = new Date().toISOString().slice(0, 10);
+
+	const canExportOwn = can("timesheets.export.own");
+	const canExportOrg = can("timesheets.export.org");
+	const [selectedMyIds, setSelectedMyIds] = useState<string[]>([]);
+	const [selectedReviewIds, setSelectedReviewIds] = useState<string[]>([]);
+	const [isExporting, setIsExporting] = useState(false);
 
 	const [periodStart, setPeriodStart] = useState(today);
 	const [periodEnd, setPeriodEnd] = useState(today);
@@ -140,6 +153,30 @@ function TimesheetsPage() {
 			return sum;
 		}
 	}, 0);
+
+	async function handleExportTimesheets(
+		timesheetIds: string[],
+		format: ExportFormat,
+		source: "my_table" | "review_queue",
+	) {
+		if (timesheetIds.length === 0 || isExporting) return;
+		setIsExporting(true);
+		try {
+			const res = await getTimesheetsForExportFn({
+				data: { timesheetIds, format, source },
+			});
+			const config = buildTimesheetExportConfig({
+				timesheets: res.items,
+				generatedBy: res.exportedBy,
+			});
+			await exportData(format, config);
+			toast.success(t("export.successToast"));
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : t("export.errorToast"));
+		} finally {
+			setIsExporting(false);
+		}
+	}
 
 	return (
 		<div className="space-y-8 p-6">
@@ -331,7 +368,29 @@ function TimesheetsPage() {
 			</form>
 
 			<section className="space-y-3">
-				<h2 className="text-base font-medium">{t("myTimesheets")}</h2>
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<h2 className="text-base font-medium">{t("myTimesheets")}</h2>
+					{canExportOwn && myTimesheets.length > 0 ? (
+						<ExportDropdownButton
+							labels={{
+								button:
+									selectedMyIds.length > 0
+										? t("export.buttonCount").replace(
+												"{count}",
+												String(selectedMyIds.length),
+											)
+										: t("export.button"),
+								pdf: t("export.pdf"),
+								excel: t("export.excel"),
+							}}
+							disabled={selectedMyIds.length === 0}
+							isExporting={isExporting}
+							onExport={(format) =>
+								void handleExportTimesheets(selectedMyIds, format, "my_table")
+							}
+						/>
+					) : null}
+				</div>
 				{myTimesheets.length === 0 ? (
 					<p className="text-sm text-muted-foreground">{t("empty")}</p>
 				) : (
@@ -341,28 +400,61 @@ function TimesheetsPage() {
 								key={ts.id}
 								className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
 							>
-								<div className="space-y-0.5">
-									<div className="flex items-center gap-2">
-										<span className="font-medium tabular-nums">
-											{ts.periodStart} → {ts.periodEnd}
-										</span>
-										<Badge variant="outline">{t(`status.${ts.status}`)}</Badge>
+								<div className="flex items-start gap-3">
+									{canExportOwn ? (
+										<Checkbox
+											checked={selectedMyIds.includes(ts.id)}
+											onCheckedChange={() =>
+												setSelectedMyIds((prev) =>
+													prev.includes(ts.id)
+														? prev.filter((id) => id !== ts.id)
+														: [...prev, ts.id],
+												)
+											}
+											aria-label={t("export.selectTimesheet")}
+											className="mt-1"
+										/>
+									) : null}
+									<div className="space-y-0.5">
+										<div className="flex items-center gap-2">
+											<span className="font-medium tabular-nums">
+												{ts.periodStart} → {ts.periodEnd}
+											</span>
+											<Badge variant="outline">
+												{t(`status.${ts.status}`)}
+											</Badge>
+										</div>
+										<p className="text-xs text-muted-foreground tabular-nums">
+											{formatMinutes(ts.totalMinutes)} · {ts.entries.length}{" "}
+											entries
+										</p>
 									</div>
-									<p className="text-xs text-muted-foreground tabular-nums">
-										{formatMinutes(ts.totalMinutes)} · {ts.entries.length}{" "}
-										entries
-									</p>
 								</div>
-								{ts.status === "DRAFT" || ts.status === "REJECTED" ? (
-									<Button
-										size="sm"
-										onClick={() => submitMutation.mutate(ts.id)}
-										disabled={submitMutation.isPending}
-									>
-										<Send className="mr-2 size-3.5" />
-										{t("actions.submit")}
-									</Button>
-								) : null}
+								<div className="flex items-center gap-2">
+									{canExportOwn ? (
+										<ExportDropdownButton
+											labels={{
+												button: t("export.button"),
+												pdf: t("export.pdf"),
+												excel: t("export.excel"),
+											}}
+											isExporting={isExporting}
+											onExport={(format) =>
+												void handleExportTimesheets([ts.id], format, "my_table")
+											}
+										/>
+									) : null}
+									{ts.status === "DRAFT" || ts.status === "REJECTED" ? (
+										<Button
+											size="sm"
+											onClick={() => submitMutation.mutate(ts.id)}
+											disabled={submitMutation.isPending}
+										>
+											<Send className="mr-2 size-3.5" />
+											{t("actions.submit")}
+										</Button>
+									) : null}
+								</div>
 							</div>
 						))}
 					</div>
@@ -371,22 +463,81 @@ function TimesheetsPage() {
 
 			{reviewQueue.length > 0 ? (
 				<section className="space-y-3">
-					<h2 className="text-base font-medium">{t("reviewQueue")}</h2>
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<h2 className="text-base font-medium">{t("reviewQueue")}</h2>
+						{canExportOrg ? (
+							<ExportDropdownButton
+								labels={{
+									button:
+										selectedReviewIds.length > 0
+											? t("export.buttonCount").replace(
+													"{count}",
+													String(selectedReviewIds.length),
+												)
+											: t("export.button"),
+									pdf: t("export.pdf"),
+									excel: t("export.excel"),
+								}}
+								disabled={selectedReviewIds.length === 0}
+								isExporting={isExporting}
+								onExport={(format) =>
+									void handleExportTimesheets(
+										selectedReviewIds,
+										format,
+										"review_queue",
+									)
+								}
+							/>
+						) : null}
+					</div>
 					<div className="divide-y rounded-lg border">
 						{reviewQueue.map((ts) => (
 							<div
 								key={ts.id}
 								className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between"
 							>
-								<div>
-									<span className="font-medium tabular-nums">
-										{ts.periodStart} → {ts.periodEnd}
-									</span>
-									<p className="text-xs text-muted-foreground tabular-nums">
-										{formatMinutes(ts.totalMinutes)}
-									</p>
+								<div className="flex items-start gap-3">
+									{canExportOrg ? (
+										<Checkbox
+											checked={selectedReviewIds.includes(ts.id)}
+											onCheckedChange={() =>
+												setSelectedReviewIds((prev) =>
+													prev.includes(ts.id)
+														? prev.filter((id) => id !== ts.id)
+														: [...prev, ts.id],
+												)
+											}
+											aria-label={t("export.selectTimesheet")}
+											className="mt-1"
+										/>
+									) : null}
+									<div>
+										<span className="font-medium tabular-nums">
+											{ts.periodStart} → {ts.periodEnd}
+										</span>
+										<p className="text-xs text-muted-foreground tabular-nums">
+											{formatMinutes(ts.totalMinutes)}
+										</p>
+									</div>
 								</div>
-								<div className="flex gap-2">
+								<div className="flex flex-wrap gap-2">
+									{canExportOrg ? (
+										<ExportDropdownButton
+											labels={{
+												button: t("export.button"),
+												pdf: t("export.pdf"),
+												excel: t("export.excel"),
+											}}
+											isExporting={isExporting}
+											onExport={(format) =>
+												void handleExportTimesheets(
+													[ts.id],
+													format,
+													"review_queue",
+												)
+											}
+										/>
+									) : null}
 									<Button
 										size="sm"
 										onClick={() =>
