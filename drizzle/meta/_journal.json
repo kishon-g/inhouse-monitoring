@@ -15,6 +15,13 @@
       "when": 1795887851446,
       "tag": "0001_gorgeous_jackpot",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795946488881,
+      "tag": "0002_timesheet_drop_period_unique",
+      "breakpoints": true
     }
   ]
 }

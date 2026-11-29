@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { AccessDenied } from "#/components/shared/access-denied";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
+import { DatePicker } from "#/components/ui/date-picker.tsx";
 import { Skeleton } from "#/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import {
@@ -87,30 +87,30 @@ function DashboardOverviewPage() {
 				</div>
 
 				<div className="flex flex-wrap items-center gap-2">
-					<Input
-						type="date"
+					<DatePicker
+						clearable
 						aria-label={t("overview.filters.dateFrom")}
 						className="w-36"
 						value={search.dateFrom ?? ""}
-						onChange={(e) =>
+						onChange={(v) =>
 							void navigate({
 								search: (prev) => ({
 									...prev,
-									dateFrom: e.target.value || undefined,
+									dateFrom: v || undefined,
 								}),
 							})
 						}
 					/>
-					<Input
-						type="date"
+					<DatePicker
+						clearable
 						aria-label={t("overview.filters.dateTo")}
 						className="w-36"
 						value={search.dateTo ?? ""}
-						onChange={(e) =>
+						onChange={(v) =>
 							void navigate({
 								search: (prev) => ({
 									...prev,
-									dateTo: e.target.value || undefined,
+									dateTo: v || undefined,
 								}),
 							})
 						}

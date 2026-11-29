@@ -89,8 +89,6 @@ export const saveTimesheetDraftSchema = z
 	.object({
 		timesheetId: z.string().trim().min(1).optional().nullable(),
 		organizationId: z.string().trim().min(1).optional().nullable(),
-		periodStart: z.string().trim().regex(ISO_DATE_REGEX),
-		periodEnd: z.string().trim().regex(ISO_DATE_REGEX),
 		notes: z
 			.string()
 			.trim()
@@ -100,20 +98,6 @@ export const saveTimesheetDraftSchema = z
 			.transform((v) => (v && v.length > 0 ? v : null)),
 		entries: z.array(timesheetEntryInputSchema).max(200),
 	})
-	.refine((d) => d.periodEnd >= d.periodStart, {
-		message: "Period end must be on or after period start",
-		path: ["periodEnd"],
-	})
-	.refine(
-		(d) =>
-			d.entries.every(
-				(e) => e.workDate >= d.periodStart && e.workDate <= d.periodEnd,
-			),
-		{
-			message: "Every entry date must fall within the timesheet period",
-			path: ["entries"],
-		},
-	)
 	.refine((d) => !hasOverlappingEntriesForDate(d.entries), {
 		message: "Entries on the same date cannot overlap or exceed 24 hours",
 		path: ["entries"],

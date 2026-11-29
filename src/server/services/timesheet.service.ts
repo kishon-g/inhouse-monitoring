@@ -137,13 +137,19 @@ export async function saveTimesheetDraft(
 		0,
 	);
 
+	// Period is not user input: derive it from the entries (fallback: today).
+	const workDates = computedEntries.map((e) => e.workDate).sort();
+	const todayIso = new Date().toISOString().slice(0, 10);
+	const periodStart = workDates[0] ?? todayIso;
+	const periodEnd = workDates[workDates.length - 1] ?? todayIso;
+
 	return upsertTimesheetWithEntries({
 		id: timesheetId,
 		isNew,
 		organizationId,
 		employeeId: emp.id,
-		periodStart: input.periodStart,
-		periodEnd: input.periodEnd,
+		periodStart,
+		periodEnd,
 		notes: input.notes ?? null,
 		totalMinutes,
 		entries: computedEntries,

@@ -1,0 +1,2 @@
+DROP INDEX "timesheet_org_emp_period_uidx";--> statement-breakpoint
+CREATE INDEX "timesheet_org_emp_period_idx" ON "timesheet" USING btree ("organization_id","employee_id","period_start","period_end");

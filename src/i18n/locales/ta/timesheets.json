@@ -4,8 +4,6 @@
 	"reviewQueue": "அங்கீகாரங்கள்",
 	"empty": "நேர அட்டவணைகள் எதுவும் இல்லை.",
 	"fields": {
-		"periodStart": "தொடக்க தேதி",
-		"periodEnd": "முடிவு தேதி",
 		"workDate": "தேதி",
 		"fromTime": "தொடக்க நேரம்",
 		"toTime": "முடிவு நேரம்",
