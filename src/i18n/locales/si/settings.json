@@ -535,6 +535,18 @@
 			"settings_audit_logs_export": {
 				"title": "විගණන ලොග් නිර්යාත කරන්න",
 				"description": "පෙරහන් කළ විගණන ලොග් PDF හෝ Excel (.xlsx) ගොනු ලෙස නිර්යාත කරන්න."
+			},
+			"employees_export": {
+				"title": "සේවකයින් නිර්යාත කරන්න",
+				"description": "තෝරාගත් සේවක වාර්තා PDF හෝ Excel (.xlsx) ලෙස නිර්යාත කරන්න."
+			},
+			"timesheets_export_own": {
+				"title": "තම කාල සටහන් නිර්යාත කරන්න",
+				"description": "ඔබගේම කාල සටහන් PDF හෝ Excel (.xlsx) ලෙස නිර්යාත කරන්න."
+			},
+			"timesheets_export_org": {
+				"title": "ආයතන කාල සටහන් නිර්යාත කරන්න",
+				"description": "ආයතන සීමාව තුළ කණ්ඩායම් කාල සටහන් PDF හෝ Excel (.xlsx) ලෙස නිර්යාත කරන්න."
 			}
 		}
 	},

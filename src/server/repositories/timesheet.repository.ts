@@ -2,12 +2,15 @@ import crypto from "node:crypto";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "#/db/index";
 import {
+	employee,
+	organization,
 	project,
 	projectMember,
 	type TimesheetStatus,
 	type TimesheetWorkType,
 	timesheet,
 	timesheetEntry,
+	user,
 } from "#/db/schema";
 
 export interface TimesheetEntryRecord {
@@ -338,4 +341,128 @@ export async function updateTimesheetStatus(
 		);
 
 	return findActiveTimesheetById(organizationId, timesheetId);
+}
+
+export interface TimesheetExportEntry extends TimesheetEntryRecord {
+	projectCode: string;
+	projectName: string;
+}
+
+export interface TimesheetExportRecord {
+	id: string;
+	organizationId: string;
+	organizationName: string;
+	employeeId: string;
+	employeeCode: string;
+	employeeName: string;
+	periodStart: string;
+	periodEnd: string;
+	status: TimesheetStatus;
+	totalMinutes: number;
+	notes: string | null;
+	submittedAt: Date | null;
+	reviewedByUserId: string | null;
+	reviewedByName: string | null;
+	reviewedAt: Date | null;
+	rejectionReason: string | null;
+	entries: TimesheetExportEntry[];
+}
+
+export async function findActiveTimesheetsForExport(params: {
+	timesheetIds: string[];
+	scopedOrganizationId: string | null;
+}): Promise<TimesheetExportRecord[]> {
+	if (params.timesheetIds.length === 0) return [];
+
+	const conditions = [
+		isNull(timesheet.deletedAt),
+		inArray(timesheet.id, params.timesheetIds),
+	];
+	if (params.scopedOrganizationId) {
+		conditions.push(eq(timesheet.organizationId, params.scopedOrganizationId));
+	}
+
+	const headers = await db
+		.select({
+			id: timesheet.id,
+			organizationId: timesheet.organizationId,
+			organizationName: organization.name,
+			employeeId: timesheet.employeeId,
+			employeeCode: employee.employeeCode,
+			employeeFirstName: employee.firstName,
+			employeeLastName: employee.lastName,
+			periodStart: timesheet.periodStart,
+			periodEnd: timesheet.periodEnd,
+			status: timesheet.status,
+			totalMinutes: timesheet.totalMinutes,
+			notes: timesheet.notes,
+			submittedAt: timesheet.submittedAt,
+			reviewedByUserId: timesheet.reviewedByUserId,
+			reviewedByName: user.name,
+			reviewedAt: timesheet.reviewedAt,
+			rejectionReason: timesheet.rejectionReason,
+		})
+		.from(timesheet)
+		.innerJoin(organization, eq(timesheet.organizationId, organization.id))
+		.innerJoin(employee, eq(timesheet.employeeId, employee.id))
+		.leftJoin(user, eq(timesheet.reviewedByUserId, user.id))
+		.where(and(...conditions))
+		.orderBy(desc(timesheet.periodStart), asc(employee.employeeCode));
+
+	if (headers.length === 0) {
+		return [];
+	}
+
+	const ids = headers.map((h) => h.id);
+	const allEntries = await db
+		.select({
+			id: timesheetEntry.id,
+			organizationId: timesheetEntry.organizationId,
+			timesheetId: timesheetEntry.timesheetId,
+			workDate: timesheetEntry.workDate,
+			fromTime: timesheetEntry.fromTime,
+			toTime: timesheetEntry.toTime,
+			durationMinutes: timesheetEntry.durationMinutes,
+			projectId: timesheetEntry.projectId,
+			projectCode: project.projectCode,
+			projectName: project.name,
+			workType: timesheetEntry.workType,
+			description: timesheetEntry.description,
+		})
+		.from(timesheetEntry)
+		.innerJoin(project, eq(timesheetEntry.projectId, project.id))
+		.where(
+			and(
+				inArray(timesheetEntry.timesheetId, ids),
+				isNull(timesheetEntry.deletedAt),
+			),
+		)
+		.orderBy(asc(timesheetEntry.workDate), asc(timesheetEntry.fromTime));
+
+	const byTimesheet = new Map<string, TimesheetExportEntry[]>();
+	for (const entry of allEntries) {
+		const list = byTimesheet.get(entry.timesheetId) ?? [];
+		list.push(entry);
+		byTimesheet.set(entry.timesheetId, list);
+	}
+
+	return headers.map((h) => ({
+		id: h.id,
+		organizationId: h.organizationId,
+		organizationName: h.organizationName,
+		employeeId: h.employeeId,
+		employeeCode: h.employeeCode,
+		employeeName: `${h.employeeFirstName} ${h.employeeLastName}`.trim(),
+		periodStart: h.periodStart,
+		periodEnd: h.periodEnd,
+		status: h.status,
+		totalMinutes: h.totalMinutes,
+		notes: h.notes,
+		submittedAt: h.submittedAt,
+		reviewedByUserId: h.reviewedByUserId,
+		reviewedByName: h.reviewedByName ?? null,
+		reviewedAt: h.reviewedAt,
+		rejectionReason: h.rejectionReason,
+		entries: byTimesheet.get(h.id) ?? [],
+	}));
 }

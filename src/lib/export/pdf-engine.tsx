@@ -241,6 +241,75 @@ const styles = StyleSheet.create({
 		color: "#4b5563",
 		marginTop: 1,
 	},
+	reportHeaderBox: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		marginBottom: 10,
+		padding: 8,
+		backgroundColor: "#f9fafb",
+		borderWidth: 0.75,
+		borderColor: "#e5e7eb",
+		borderRadius: 4,
+	},
+	reportHeaderCell: {
+		width: "33.33%",
+		paddingRight: 8,
+		marginBottom: 4,
+	},
+	reportHeaderLabel: {
+		fontSize: 7,
+		color: "#6b7280",
+	},
+	reportHeaderValue: {
+		fontSize: 8.5,
+		fontWeight: "bold",
+		color: "#111827",
+	},
+	totalsRow: {
+		backgroundColor: "#f3f4f6",
+	},
+	totalsCellText: {
+		width: "100%",
+		fontWeight: "bold",
+		color: "#111827",
+	},
+	summaryFooterContainer: {
+		marginTop: 10,
+		flexDirection: "row",
+		flexWrap: "wrap",
+		gap: 12,
+	},
+	summaryFooterSection: {
+		minWidth: "45%",
+		flexGrow: 1,
+		padding: 8,
+		borderWidth: 0.75,
+		borderColor: "#e5e7eb",
+		borderRadius: 4,
+	},
+	summaryFooterTitle: {
+		fontSize: 8.5,
+		fontWeight: "bold",
+		color: "#111827",
+		marginBottom: 4,
+		paddingBottom: 2,
+		borderBottomWidth: 0.5,
+		borderBottomColor: "#e5e7eb",
+	},
+	summaryFooterRow: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+		marginBottom: 2,
+	},
+	summaryFooterLabel: {
+		fontSize: 8,
+		color: "#374151",
+	},
+	summaryFooterValue: {
+		fontSize: 8,
+		fontWeight: "bold",
+		color: "#111827",
+	},
 });
 
 interface PdfChromeProps {
@@ -462,6 +531,21 @@ export function TablePdfDocument<T>({
 					timestamp={timestamp}
 				/>
 
+				{config.reportHeaderFields && config.reportHeaderFields.length > 0 ? (
+					<View style={styles.reportHeaderBox}>
+						{config.reportHeaderFields.map((field) => (
+							<View key={field.label} style={styles.reportHeaderCell}>
+								<Text style={styles.reportHeaderLabel}>{field.label}</Text>
+								<Text style={styles.reportHeaderValue}>
+									{field.value.trim().length > 0
+										? field.value
+										: emptyPlaceholder}
+								</Text>
+							</View>
+						))}
+					</View>
+				) : null}
+
 				<Table weightings={weightings} style={styles.table}>
 					<TH fixed style={styles.tableHeaderRow}>
 						{tableColumns.map((col) => (
@@ -558,7 +642,43 @@ export function TablePdfDocument<T>({
 							</TR>
 						);
 					})}
+
+					{config.totalsRow ? (
+						<TR wrap={false} style={styles.totalsRow}>
+							{tableColumns.map((col) => {
+								const val = config.totalsRow?.[col.id] ?? "";
+								return (
+									<TD
+										key={`totals-${col.id}`}
+										style={[
+											styles.tableCell,
+											{ textAlign: col.align ?? "left" },
+										]}
+									>
+										<Text style={styles.totalsCellText}>{val}</Text>
+									</TD>
+								);
+							})}
+						</TR>
+					) : null}
 				</Table>
+
+				{config.summaryFooterSections &&
+				config.summaryFooterSections.length > 0 ? (
+					<View style={styles.summaryFooterContainer} wrap={false}>
+						{config.summaryFooterSections.map((section) => (
+							<View key={section.title} style={styles.summaryFooterSection}>
+								<Text style={styles.summaryFooterTitle}>{section.title}</Text>
+								{section.items.map((item) => (
+									<View key={item.label} style={styles.summaryFooterRow}>
+										<Text style={styles.summaryFooterLabel}>{item.label}</Text>
+										<Text style={styles.summaryFooterValue}>{item.value}</Text>
+									</View>
+								))}
+							</View>
+						))}
+					</View>
+				) : null}
 
 				<PdfFooter
 					appName={labels.appName}
@@ -579,7 +699,7 @@ export function TablePdfDocument<T>({
 export function buildPdfDocument<T>(
 	config: ExportDocumentConfig<T>,
 ): ReactElement<DocumentProps> {
-	if (config.rows.length === 1) {
+	if (config.rows.length === 1 && !config.forceTableLayout) {
 		return <SingleRecordPdfDocument config={config} />;
 	}
 	return <TablePdfDocument config={config} />;
