@@ -1,0 +1,70 @@
+{
+	"title": "Trash",
+	"subtitle": "Deleted records are kept for 30 days before permanent removal.",
+	"empty": "Trash is empty.",
+	"tabs": {
+		"all": "All",
+		"organization": "Organizations",
+		"employee": "Employees",
+		"project": "Projects",
+		"timesheet": "Timesheets",
+		"timesheet_entry": "Timesheet Entries",
+		"employee_role": "Employee Roles"
+	},
+	"filters": {
+		"allOrganizations": "All organizations",
+		"searchPlaceholder": "Search trash..."
+	},
+	"table": {
+		"selectAll": "Select all",
+		"type": "Type",
+		"identifier": "Identifier / Name",
+		"organization": "Organization",
+		"deletedBy": "Deleted By",
+		"deletedAt": "Deleted At",
+		"expiresIn": "Expires In",
+		"actions": "Actions",
+		"daysLeft": "{{days}} days left"
+	},
+	"actions": {
+		"restore": "Restore",
+		"deletePermanently": "Delete permanently",
+		"restoreSelected": "Restore ({{count}})",
+		"deleteSelected": "Delete permanently ({{count}})"
+	},
+	"bulk": {
+		"selectedCount": "{{count}} selected"
+	},
+	"pagination": {
+		"total": "{{count}} total items"
+	},
+	"dialog": {
+		"softDeleteDescription": "This will move {{item}} to Trash. You can restore it within 30 days before it is permanently deleted.",
+		"softDeleteDescriptionBulk": "This will move {{count}} selected items to Trash. You can restore them within 30 days before permanent deletion.",
+		"permanentDeleteWarning": "This will permanently delete {{item}} and its stored files. This action cannot be undone.",
+		"permanentDeleteWarningBulk": "This will permanently delete {{count}} selected items and their stored files. This action cannot be undone.",
+		"permanentCheckboxLabel": "Permanently delete (skip Trash, cannot be undone)",
+		"moveToTrash": "Move to Trash",
+		"deletePermanently": "Delete permanently"
+	},
+	"confirmPermanent": {
+		"title": "Permanently delete?",
+		"description": "This will permanently erase {{count}} item(s) and their stored files. This action cannot be undone."
+	},
+	"toasts": {
+		"restored": "Restored {{count}} item(s) from Trash.",
+		"permanentlyDeleted": "Permanently deleted {{count}} item(s)."
+	},
+	"errors": {
+		"conflictCode": "Cannot restore: an active record with the same code already exists.",
+		"conflictName": "Cannot restore: an active record with the same name already exists.",
+		"conflictEmail": "Cannot restore: an active employee with the same work email already exists.",
+		"conflictSlug": "Cannot restore: an active organization with the same slug already exists.",
+		"conflictPeriod": "Cannot restore: an active timesheet for this period already exists.",
+		"conflictOverlap": "Cannot restore: this entry overlaps with an existing active entry on the same date.",
+		"parentInactive": "Cannot restore: the parent record is inactive or deleted.",
+		"timesheetApproved": "Cannot restore an entry into an approved timesheet.",
+		"restoreFailed": "Failed to restore item(s).",
+		"deleteFailed": "Failed to permanently delete item(s)."
+	}
+}

@@ -75,7 +75,7 @@ export async function findOrganizationBySlug(
 	const [row] = await db
 		.select({ id: organization.id, slug: organization.slug })
 		.from(organization)
-		.where(eq(organization.slug, slug))
+		.where(and(eq(organization.slug, slug), isNull(organization.deletedAt)))
 		.limit(1);
 
 	return row ?? null;

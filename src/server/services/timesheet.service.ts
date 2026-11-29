@@ -20,9 +20,13 @@ import { findEmployeeRoleById } from "#/server/repositories/employee-role.reposi
 import {
 	findActiveTimesheetById,
 	findActiveTimesheetsForExport,
+	hardDeleteTimesheetById,
+	hardDeleteTimesheetEntryById,
 	listActiveTimesheetsByEmployee,
 	listAssignedProjectsForEmployee,
 	listSubmittedTimesheetsForOrg,
+	softDeleteTimesheetById,
+	softDeleteTimesheetEntryById,
 	type TimesheetExportRecord,
 	type TimesheetWithEntries,
 	updateTimesheetStatus,
@@ -375,4 +379,177 @@ export async function getTimesheetsForExport(
 		items,
 		exportedBy: session.user.name || session.user.email,
 	};
+}
+
+export async function deleteTimesheet(
+	id: string,
+	targetOrganizationId?: string | null,
+	options?: { permanent?: boolean },
+): Promise<{ ok: true }> {
+	const { session, organizationId, isSuperAdmin } =
+		await requireConcreteOrgScope(
+			targetOrganizationId,
+			"timesheets.own.manage",
+		);
+
+	const existing = await findActiveTimesheetById(organizationId, id);
+	if (!existing) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+	}
+
+	const isAdminOrSuper = isSuperAdmin || session.user.role === "ADMIN";
+	if (!isAdminOrSuper) {
+		const emp = await findActiveEmployeeByUserId(
+			organizationId,
+			session.user.id,
+		);
+		if (!emp || existing.employeeId !== emp.id) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		if (existing.status !== "DRAFT" && existing.status !== "REJECTED") {
+			throw new TimesheetError(
+				"INVALID_STATUS_TRANSITION",
+				`Timesheets in '${existing.status}' status cannot be deleted.`,
+			);
+		}
+	}
+
+	if (options?.permanent) {
+		const canPermanent = await hasRolePermission(
+			session.user.role,
+			"trash.permanent_delete",
+		);
+		if (!canPermanent) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const deleted = await hardDeleteTimesheetById(organizationId, id);
+		if (!deleted) {
+			throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+		}
+		await recordAuditLog({
+			actorId: session.user.id,
+			action: "timesheet.permanently_deleted",
+			resource: "timesheet",
+			resourceId: id,
+			metadata: {
+				organizationId,
+				entityType: "timesheet",
+				bulk: false,
+				count: 1,
+				recordCodes: [`${deleted.periodStart}..${deleted.periodEnd}`],
+				deletedStorageCount: 0,
+				fromTrash: false,
+			},
+		});
+		return { ok: true };
+	}
+
+	const deleted = await softDeleteTimesheetById(
+		organizationId,
+		id,
+		session.user.id,
+	);
+	if (!deleted) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet not found.");
+	}
+
+	await recordAuditLog({
+		actorId: session.user.id,
+		action: "timesheet.trashed",
+		resource: "timesheet",
+		resourceId: id,
+		metadata: {
+			organizationId,
+			entityType: "timesheet",
+			bulk: false,
+			count: 1,
+			recordCodes: [`${deleted.periodStart}..${deleted.periodEnd}`],
+			retentionDays: 30,
+		},
+	});
+
+	return { ok: true };
+}
+
+export async function deleteTimesheetEntry(
+	entryId: string,
+	targetOrganizationId?: string | null,
+	options?: { permanent?: boolean },
+): Promise<{ ok: true; totalMinutes: number }> {
+	const { session, organizationId, isSuperAdmin } =
+		await requireConcreteOrgScope(
+			targetOrganizationId,
+			"timesheets.own.manage",
+		);
+
+	const isAdminOrSuper = isSuperAdmin || session.user.role === "ADMIN";
+	if (!isAdminOrSuper) {
+		const emp = await findActiveEmployeeByUserId(
+			organizationId,
+			session.user.id,
+		);
+		if (!emp) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+	}
+
+	if (options?.permanent) {
+		const canPermanent = await hasRolePermission(
+			session.user.role,
+			"trash.permanent_delete",
+		);
+		if (!canPermanent) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+		const deleted = await hardDeleteTimesheetEntryById(organizationId, entryId);
+		if (!deleted) {
+			throw new TimesheetError("NOT_FOUND", "Timesheet entry not found.");
+		}
+		await recordAuditLog({
+			actorId: session.user.id,
+			action: "timesheet_entry.permanently_deleted",
+			resource: "timesheet_entry",
+			resourceId: entryId,
+			metadata: {
+				organizationId,
+				entityType: "timesheet_entry",
+				bulk: false,
+				count: 1,
+				recordCodes: [
+					`${deleted.workDate} ${deleted.fromTime}-${deleted.toTime}`,
+				],
+				deletedStorageCount: 0,
+				fromTrash: false,
+			},
+		});
+		return { ok: true, totalMinutes: deleted.totalMinutes };
+	}
+
+	const deleted = await softDeleteTimesheetEntryById(
+		organizationId,
+		entryId,
+		session.user.id,
+	);
+	if (!deleted) {
+		throw new TimesheetError("NOT_FOUND", "Timesheet entry not found.");
+	}
+
+	await recordAuditLog({
+		actorId: session.user.id,
+		action: "timesheet_entry.trashed",
+		resource: "timesheet_entry",
+		resourceId: entryId,
+		metadata: {
+			organizationId,
+			entityType: "timesheet_entry",
+			bulk: false,
+			count: 1,
+			recordCodes: [
+				`${deleted.workDate} ${deleted.fromTime}-${deleted.toTime}`,
+			],
+			retentionDays: 30,
+		},
+	});
+
+	return { ok: true, totalMinutes: deleted.totalMinutes };
 }

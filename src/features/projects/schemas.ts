@@ -76,4 +76,5 @@ export const projectOrgScopeSchema = z.object({
 export const projectIdSchema = z.object({
 	id: z.string().trim().min(1),
 	organizationId: z.string().trim().min(1).optional().nullable(),
+	permanent: z.boolean().optional().default(false),
 });

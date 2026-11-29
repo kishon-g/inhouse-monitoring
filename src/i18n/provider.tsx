@@ -20,6 +20,7 @@ import organizationsEn from "#/i18n/locales/en/organizations.json";
 import projectsEn from "#/i18n/locales/en/projects.json";
 import settingsEn from "#/i18n/locales/en/settings.json";
 import timesheetsEn from "#/i18n/locales/en/timesheets.json";
+import trashEn from "#/i18n/locales/en/trash.json";
 import authSi from "#/i18n/locales/si/auth.json";
 import commonSi from "#/i18n/locales/si/common.json";
 import dashboardSi from "#/i18n/locales/si/dashboard.json";
@@ -28,6 +29,7 @@ import organizationsSi from "#/i18n/locales/si/organizations.json";
 import projectsSi from "#/i18n/locales/si/projects.json";
 import settingsSi from "#/i18n/locales/si/settings.json";
 import timesheetsSi from "#/i18n/locales/si/timesheets.json";
+import trashSi from "#/i18n/locales/si/trash.json";
 import authTa from "#/i18n/locales/ta/auth.json";
 import commonTa from "#/i18n/locales/ta/common.json";
 import dashboardTa from "#/i18n/locales/ta/dashboard.json";
@@ -36,6 +38,7 @@ import organizationsTa from "#/i18n/locales/ta/organizations.json";
 import projectsTa from "#/i18n/locales/ta/projects.json";
 import settingsTa from "#/i18n/locales/ta/settings.json";
 import timesheetsTa from "#/i18n/locales/ta/timesheets.json";
+import trashTa from "#/i18n/locales/ta/trash.json";
 import type {
 	Namespace,
 	TranslationKey,
@@ -54,6 +57,7 @@ const MESSAGES: Record<Locale, TranslationNamespaces> = {
 		employees: employeesEn,
 		projects: projectsEn,
 		timesheets: timesheetsEn,
+		trash: trashEn,
 	},
 	ta: {
 		common: commonTa,
@@ -64,6 +68,7 @@ const MESSAGES: Record<Locale, TranslationNamespaces> = {
 		employees: employeesTa,
 		projects: projectsTa,
 		timesheets: timesheetsTa,
+		trash: trashTa,
 	},
 	si: {
 		common: commonSi,
@@ -74,6 +79,7 @@ const MESSAGES: Record<Locale, TranslationNamespaces> = {
 		employees: employeesSi,
 		projects: projectsSi,
 		timesheets: timesheetsSi,
+		trash: trashSi,
 	},
 };
 

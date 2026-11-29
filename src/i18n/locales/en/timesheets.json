@@ -38,14 +38,16 @@
 		"saveDraft": "Save Draft",
 		"submit": "Submit Timesheet",
 		"approve": "Approve",
-		"reject": "Reject"
+		"reject": "Reject",
+		"delete": "Delete Timesheet"
 	},
 	"toast": {
 		"saved": "Timesheet draft saved",
 		"submitted": "Timesheet submitted for approval",
 		"approved": "Timesheet approved",
 		"rejected": "Timesheet rejected",
-		"error": "Timesheet action failed"
+		"error": "Timesheet action failed",
+		"deleted": "Timesheet moved to Trash."
 	},
 	"export": {
 		"button": "Export",

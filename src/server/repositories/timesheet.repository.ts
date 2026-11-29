@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "#/db/index";
 import {
 	employee,
@@ -465,4 +465,168 @@ export async function findActiveTimesheetsForExport(params: {
 		rejectionReason: h.rejectionReason,
 		entries: byTimesheet.get(h.id) ?? [],
 	}));
+}
+
+export async function softDeleteTimesheetById(
+	organizationId: string,
+	timesheetId: string,
+	deletedBy: string,
+): Promise<{ id: string; periodStart: string; periodEnd: string } | null> {
+	const [deleted] = await db
+		.update(timesheet)
+		.set({ deletedAt: new Date(), deletedBy })
+		.where(
+			and(
+				eq(timesheet.organizationId, organizationId),
+				eq(timesheet.id, timesheetId),
+				isNull(timesheet.deletedAt),
+			),
+		)
+		.returning({
+			id: timesheet.id,
+			periodStart: timesheet.periodStart,
+			periodEnd: timesheet.periodEnd,
+		});
+	return deleted ?? null;
+}
+
+export async function softDeleteTimesheetEntryById(
+	organizationId: string,
+	entryId: string,
+	deletedBy: string,
+): Promise<{
+	id: string;
+	timesheetId: string;
+	workDate: string;
+	fromTime: string;
+	toTime: string;
+	totalMinutes: number;
+} | null> {
+	return db.transaction(async (tx) => {
+		const [deleted] = await tx
+			.update(timesheetEntry)
+			.set({ deletedAt: new Date(), deletedBy })
+			.where(
+				and(
+					eq(timesheetEntry.organizationId, organizationId),
+					eq(timesheetEntry.id, entryId),
+					isNull(timesheetEntry.deletedAt),
+				),
+			)
+			.returning({
+				id: timesheetEntry.id,
+				timesheetId: timesheetEntry.timesheetId,
+				workDate: timesheetEntry.workDate,
+				fromTime: timesheetEntry.fromTime,
+				toTime: timesheetEntry.toTime,
+			});
+		if (!deleted) {
+			return null;
+		}
+
+		const [agg] = await tx
+			.select({
+				total: sql<number>`coalesce(sum(${timesheetEntry.durationMinutes}), 0)::int`,
+			})
+			.from(timesheetEntry)
+			.where(
+				and(
+					eq(timesheetEntry.organizationId, organizationId),
+					eq(timesheetEntry.timesheetId, deleted.timesheetId),
+					isNull(timesheetEntry.deletedAt),
+				),
+			);
+		const totalMinutes = agg?.total ?? 0;
+
+		await tx
+			.update(timesheet)
+			.set({ totalMinutes })
+			.where(
+				and(
+					eq(timesheet.organizationId, organizationId),
+					eq(timesheet.id, deleted.timesheetId),
+				),
+			);
+
+		return { ...deleted, totalMinutes };
+	});
+}
+
+export async function hardDeleteTimesheetById(
+	organizationId: string,
+	timesheetId: string,
+): Promise<{ id: string; periodStart: string; periodEnd: string } | null> {
+	const [deleted] = await db
+		.delete(timesheet)
+		.where(
+			and(
+				eq(timesheet.organizationId, organizationId),
+				eq(timesheet.id, timesheetId),
+			),
+		)
+		.returning({
+			id: timesheet.id,
+			periodStart: timesheet.periodStart,
+			periodEnd: timesheet.periodEnd,
+		});
+	return deleted ?? null;
+}
+
+export async function hardDeleteTimesheetEntryById(
+	organizationId: string,
+	entryId: string,
+): Promise<{
+	id: string;
+	timesheetId: string;
+	workDate: string;
+	fromTime: string;
+	toTime: string;
+	totalMinutes: number;
+} | null> {
+	return db.transaction(async (tx) => {
+		const [deleted] = await tx
+			.delete(timesheetEntry)
+			.where(
+				and(
+					eq(timesheetEntry.organizationId, organizationId),
+					eq(timesheetEntry.id, entryId),
+				),
+			)
+			.returning({
+				id: timesheetEntry.id,
+				timesheetId: timesheetEntry.timesheetId,
+				workDate: timesheetEntry.workDate,
+				fromTime: timesheetEntry.fromTime,
+				toTime: timesheetEntry.toTime,
+			});
+		if (!deleted) {
+			return null;
+		}
+
+		const [agg] = await tx
+			.select({
+				total: sql<number>`coalesce(sum(${timesheetEntry.durationMinutes}), 0)::int`,
+			})
+			.from(timesheetEntry)
+			.where(
+				and(
+					eq(timesheetEntry.organizationId, organizationId),
+					eq(timesheetEntry.timesheetId, deleted.timesheetId),
+					isNull(timesheetEntry.deletedAt),
+				),
+			);
+		const totalMinutes = agg?.total ?? 0;
+
+		await tx
+			.update(timesheet)
+			.set({ totalMinutes })
+			.where(
+				and(
+					eq(timesheet.organizationId, organizationId),
+					eq(timesheet.id, deleted.timesheetId),
+				),
+			);
+
+		return { ...deleted, totalMinutes };
+	});
 }
