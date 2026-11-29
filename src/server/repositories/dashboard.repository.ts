@@ -83,6 +83,21 @@ export interface EmployeeChartsData {
 	}>;
 }
 
+export interface DashboardOrganizationOption {
+	id: string;
+	name: string;
+}
+
+export async function queryDashboardOrganizations(): Promise<
+	DashboardOrganizationOption[]
+> {
+	return db
+		.select({ id: organization.id, name: organization.name })
+		.from(organization)
+		.where(isNull(organization.deletedAt))
+		.orderBy(organization.name);
+}
+
 function round1(value: number): number {
 	return Math.round(value * 10) / 10;
 }
@@ -150,9 +165,14 @@ export async function querySuperAdminSummary(filters: {
 			? round1((approved / totalReviewedOrSubmitted) * 100)
 			: 0;
 
+	const scopedOrgRows = filters.organizationId
+		? orgRows.filter((o) => o.id === filters.organizationId)
+		: orgRows;
+
 	return {
-		totalOrganizations: orgRows.length,
-		activeOrganizations: orgRows.filter((o) => o.status === "ACTIVE").length,
+		totalOrganizations: scopedOrgRows.length,
+		activeOrganizations: scopedOrgRows.filter((o) => o.status === "ACTIVE")
+			.length,
 		totalEmployees: empCount?.count ?? 0,
 		totalHoursLogged: round1((hoursAgg?.minutes ?? 0) / 60),
 		approvalRatePercent,
@@ -176,6 +196,10 @@ export async function querySuperAdminCharts(filters: {
 	if (filters.dateTo) {
 		entryWhere.push(lte(timesheetEntry.workDate, filters.dateTo));
 	}
+
+	const orgScope = filters.organizationId
+		? eq(organization.id, filters.organizationId)
+		: undefined;
 
 	const [trendRows, empByOrgRows, hoursByOrgRows, workTypeRows, tsStatusRows] =
 		await Promise.all([
@@ -202,7 +226,7 @@ export async function querySuperAdminCharts(filters: {
 						isNull(employee.deletedAt),
 					),
 				)
-				.where(isNull(organization.deletedAt))
+				.where(and(isNull(organization.deletedAt), orgScope))
 				.groupBy(organization.id, organization.name)
 				.orderBy(desc(sql`count(${employee.id})`))
 				.limit(8),
@@ -220,7 +244,7 @@ export async function querySuperAdminCharts(filters: {
 						...entryWhere,
 					),
 				)
-				.where(isNull(organization.deletedAt))
+				.where(and(isNull(organization.deletedAt), orgScope))
 				.groupBy(organization.id, organization.name)
 				.orderBy(desc(sql`coalesce(sum(${timesheetEntry.durationMinutes}), 0)`))
 				.limit(8),

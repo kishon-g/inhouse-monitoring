@@ -27,6 +27,7 @@
 		"title": "සාරාංශය",
 		"filters": {
 			"allOrganizations": "සියලුම ආයතන",
+			"organization": "ආයතනය",
 			"dateFrom": "සිට",
 			"dateTo": "දක්වා",
 			"clear": "පෙරහන් ඉවත් කරන්න",
