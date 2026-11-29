@@ -167,5 +167,14 @@
 		"bulkDeleted": "{count} employees moved to Trash",
 		"roleCreated": "Employee role created",
 		"error": "Failed to save employee"
+	},
+	"export": {
+		"button": "Export",
+		"buttonCount": "Export ({count})",
+		"pdf": "Export PDF",
+		"excel": "Export Excel",
+		"successToast": "Employees exported",
+		"errorToast": "Failed to export employees",
+		"noColumnsWarning": "Enable at least one exportable column before exporting."
 	}
 }

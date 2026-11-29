@@ -1,11 +1,17 @@
 import crypto from "node:crypto";
 import {
 	computeDurationMinutes,
+	type ExportTimesheetsInput,
 	type ReviewTimesheetInput,
 	type SaveTimesheetDraftInput,
 } from "#/features/timesheets/schemas";
 import { recordAuditLog } from "#/server/audit/audit.service";
-import { AuthError, requireConcreteOrgScope } from "#/server/auth/guards";
+import {
+	AuthError,
+	requireConcreteOrgScope,
+	requireOrgScope,
+} from "#/server/auth/guards";
+import { hasRolePermission } from "#/server/permissions/rbac";
 import {
 	findActiveEmployeeById,
 	findActiveEmployeeByUserId,
@@ -13,9 +19,11 @@ import {
 import { findEmployeeRoleById } from "#/server/repositories/employee-role.repository";
 import {
 	findActiveTimesheetById,
+	findActiveTimesheetsForExport,
 	listActiveTimesheetsByEmployee,
 	listAssignedProjectsForEmployee,
 	listSubmittedTimesheetsForOrg,
+	type TimesheetExportRecord,
 	type TimesheetWithEntries,
 	updateTimesheetStatus,
 	upsertTimesheetWithEntries,
@@ -295,4 +303,76 @@ export async function reviewTimesheet(
 	});
 
 	return updated;
+}
+
+export async function getTimesheetsForExport(
+	input: ExportTimesheetsInput,
+): Promise<{
+	items: TimesheetExportRecord[];
+	exportedBy: string;
+}> {
+	const { session, organizationId } = await requireOrgScope(
+		input.organizationId,
+	);
+
+	const items = await findActiveTimesheetsForExport({
+		timesheetIds: input.timesheetIds,
+		scopedOrganizationId: organizationId,
+	});
+
+	if (items.length === 0) {
+		throw new TimesheetError("NOT_FOUND", "No matching timesheets found.");
+	}
+
+	const callerOrgId =
+		organizationId ??
+		(typeof session.user.organizationId === "string"
+			? session.user.organizationId
+			: null);
+	const currentEmp = callerOrgId
+		? await findActiveEmployeeByUserId(callerOrgId, session.user.id)
+		: null;
+
+	const isOwnOnly =
+		Boolean(currentEmp) &&
+		items.every((ts) => ts.employeeId === currentEmp?.id);
+
+	if (isOwnOnly) {
+		const allowed = await hasRolePermission(
+			session.user.role,
+			"timesheets.export.own",
+		);
+		if (!allowed) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+	} else {
+		const allowed = await hasRolePermission(
+			session.user.role,
+			"timesheets.export.org",
+		);
+		if (!allowed) {
+			throw new AuthError("FORBIDDEN_PERMISSION", 403);
+		}
+	}
+
+	await recordAuditLog({
+		actorId: session.user.id,
+		actorEmail: session.user.email,
+		actorRole: session.user.role,
+		action: "timesheet.exported",
+		resource: "timesheet",
+		resourceId: items.length === 1 ? items[0].id : "bulk",
+		metadata: {
+			organizationId: organizationId ?? items[0].organizationId,
+			format: input.format,
+			source: input.source,
+			count: items.length,
+			employeeCodes: Array.from(new Set(items.map((t) => t.employeeCode))),
+		},
+	});
+
+	return {
+		items,
+		exportedBy: session.user.name || session.user.email,
+	};
 }

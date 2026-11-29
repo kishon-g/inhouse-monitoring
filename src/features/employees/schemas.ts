@@ -227,3 +227,12 @@ export const bulkDeleteEmployeesSchema = z.object({
 	ids: z.array(z.string().trim().min(1)).min(1).max(100),
 	organizationId: z.string().trim().min(1).optional().nullable(),
 });
+
+export const exportEmployeesSchema = z.object({
+	ids: z.array(z.string().trim().min(1)).min(1).max(200),
+	format: z.enum(["pdf", "xlsx"]),
+	source: z.enum(["table", "row", "details"]).default("table"),
+	organizationId: z.string().trim().min(1).optional().nullable(),
+});
+
+export type ExportEmployeesInput = z.infer<typeof exportEmployeesSchema>;

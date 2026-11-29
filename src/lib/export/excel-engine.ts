@@ -41,14 +41,47 @@ export function buildExcelWorkbook<T>(
 	workbook.creator = config.metadata?.generatedBy ?? "Inhouse Monitoring";
 	workbook.created = config.metadata?.generatedAt ?? new Date();
 
+	const headerFieldCount = config.reportHeaderFields?.length ?? 0;
+	const tableHeaderRowNum = headerFieldCount > 0 ? headerFieldCount + 2 : 1;
+
 	const sheet = workbook.addWorksheet(sanitizeWorksheetName(config.title), {
-		views: [{ state: "frozen", ySplit: 1 }],
+		views: [{ state: "frozen", ySplit: tableHeaderRowNum }],
 	});
 
 	// Track max character lengths per column for auto-sizing
 	const maxLengths = columns.map((col) => Math.max(col.header.length + 4, 12));
 
-	// Row 1: Header row
+	// Optional report header metadata rows
+	if (config.reportHeaderFields && config.reportHeaderFields.length > 0) {
+		for (const field of config.reportHeaderFields) {
+			const metaRow = sheet.addRow([field.label, field.value]);
+			metaRow.height = 19;
+			const labelCell = metaRow.getCell(1);
+			labelCell.font = {
+				name: "Calibri",
+				size: 10.5,
+				bold: true,
+				color: { argb: "FF374151" },
+			};
+			labelCell.numFmt = "@";
+			const valueCell = metaRow.getCell(2);
+			valueCell.font = {
+				name: "Calibri",
+				size: 10.5,
+				color: { argb: "FF111827" },
+			};
+			valueCell.numFmt = "@";
+			if (field.label.length > maxLengths[0]) {
+				maxLengths[0] = field.label.length;
+			}
+			if (maxLengths.length > 1 && field.value.length > maxLengths[1]) {
+				maxLengths[1] = field.value.length;
+			}
+		}
+		sheet.addRow([]);
+	}
+
+	// Table Header row
 	const headerRow = sheet.addRow(columns.map((col) => col.header));
 	headerRow.height = 24;
 	headerRow.eachCell((cell, colNumber) => {
@@ -73,7 +106,7 @@ export function buildExcelWorkbook<T>(
 	});
 
 	// Data rows
-	let currentRowNum = 2;
+	let currentRowNum = tableHeaderRowNum + 1;
 
 	for (const row of rows) {
 		const subRowColumns = columns.map((col) =>
@@ -143,6 +176,59 @@ export function buildExcelWorkbook<T>(
 					sheet.mergeCells(startRowNum, colNum, endRowNum, colNum);
 				}
 			});
+		}
+	}
+
+	// Optional totals row
+	if (config.totalsRow) {
+		const totalsValues = columns.map((col, colIndex) => {
+			const val = config.totalsRow?.[col.id] ?? "";
+			if (val.length > maxLengths[colIndex]) {
+				maxLengths[colIndex] = val.length;
+			}
+			return val;
+		});
+		const totalExcelRow = sheet.addRow(totalsValues);
+		totalExcelRow.height = 22;
+		totalExcelRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+			const col = columns[colNumber - 1];
+			cell.numFmt = "@";
+			cell.font = {
+				name: "Calibri",
+				size: 10.5,
+				bold: true,
+				color: { argb: "FF111827" },
+			};
+			cell.fill = {
+				type: "pattern",
+				pattern: "solid",
+				fgColor: { argb: "FFF3F4F6" },
+			};
+			cell.alignment = {
+				vertical: "middle",
+				horizontal: col?.align ?? "left",
+				wrapText: true,
+			};
+			cell.border = THIN_BORDER;
+		});
+	}
+
+	// Optional summary footer sections
+	if (config.summaryFooterSections && config.summaryFooterSections.length > 0) {
+		for (const section of config.summaryFooterSections) {
+			sheet.addRow([]);
+			const titleRow = sheet.addRow([section.title]);
+			titleRow.getCell(1).font = {
+				name: "Calibri",
+				size: 10.5,
+				bold: true,
+				color: { argb: "FF111827" },
+			};
+			for (const item of section.items) {
+				const itemRow = sheet.addRow([item.label, item.value]);
+				itemRow.getCell(1).numFmt = "@";
+				itemRow.getCell(2).numFmt = "@";
+			}
 		}
 	}
 

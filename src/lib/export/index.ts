@@ -7,9 +7,11 @@ export type {
 	ExportFieldDef,
 	ExportFormat,
 	ExportPdfLabels,
+	ExportReportHeaderField,
 	ExportSectionDef,
 	ExportSectionListItem,
 	ExportSubRow,
+	ExportSummaryFooterSection,
 } from "#/lib/export/types";
 
 /**

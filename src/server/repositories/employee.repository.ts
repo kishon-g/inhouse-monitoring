@@ -924,3 +924,67 @@ export async function softDeleteEmployeesByIds(params: {
 			employeeCode: employee.employeeCode,
 		});
 }
+
+export interface EmployeeExportRecord extends EmployeeDomainRecord {
+	organizationName: string;
+	employeeRoleName: string;
+	systemRole: "ADMIN" | "USER" | null;
+	managerFullName: string | null;
+}
+
+export async function findActiveEmployeesForExport(params: {
+	isSuperAdmin: boolean;
+	scopedOrganizationId: string | null;
+	ids: string[];
+}): Promise<EmployeeExportRecord[]> {
+	if (params.ids.length === 0) return [];
+	const managerEmp = alias(employee, "manager_emp");
+	const conditions = [
+		isNull(employee.deletedAt),
+		inArray(employee.id, params.ids),
+	];
+
+	if (!params.isSuperAdmin) {
+		if (!params.scopedOrganizationId) return [];
+		conditions.push(eq(employee.organizationId, params.scopedOrganizationId));
+	} else if (params.scopedOrganizationId) {
+		conditions.push(eq(employee.organizationId, params.scopedOrganizationId));
+	}
+
+	const rows = await db
+		.select({
+			emp: employee,
+			organizationName: organization.name,
+			employeeRoleName: employeeRole.name,
+			systemRole: user.role,
+			managerFirstName: managerEmp.firstName,
+			managerLastName: managerEmp.lastName,
+		})
+		.from(employee)
+		.innerJoin(organization, eq(employee.organizationId, organization.id))
+		.innerJoin(employeeRole, eq(employee.employeeRoleId, employeeRole.id))
+		.leftJoin(user, eq(employee.userId, user.id))
+		.leftJoin(managerEmp, eq(employee.managerEmployeeId, managerEmp.id))
+		.where(and(...conditions))
+		.orderBy(asc(employee.employeeCode));
+
+	return rows.map((row) => {
+		const base = decryptEmployeeRow(row.emp);
+		const managerFullName =
+			row.managerFirstName && row.managerLastName
+				? `${row.managerFirstName} ${row.managerLastName}`.trim()
+				: null;
+		const sysRole =
+			row.systemRole === "ADMIN" || row.systemRole === "USER"
+				? row.systemRole
+				: null;
+
+		return {
+			...base,
+			organizationName: row.organizationName,
+			employeeRoleName: row.employeeRoleName,
+			systemRole: sysRole,
+			managerFullName,
+		};
+	});
+}

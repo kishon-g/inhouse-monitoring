@@ -85,6 +85,12 @@ export const FEATURE_PERMISSION_REGISTRY = [
 		parentKey: "employees.list.view",
 		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
 	},
+	{
+		key: "employees.export",
+		group: "employees",
+		parentKey: "employees.list.view",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
 
 	// Projects (ADR-019)
 	{
@@ -106,8 +112,20 @@ export const FEATURE_PERMISSION_REGISTRY = [
 		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: true },
 	},
 	{
+		key: "timesheets.export.own",
+		group: "timesheets",
+		parentKey: "timesheets.own.manage",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: true },
+	},
+	{
 		key: "timesheets.review",
 		group: "timesheets",
+		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
+	},
+	{
+		key: "timesheets.export.org",
+		group: "timesheets",
+		parentKey: "timesheets.review",
 		defaults: { SUPER_ADMIN: true, ADMIN: true, USER: false },
 	},
 

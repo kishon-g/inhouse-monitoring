@@ -46,5 +46,15 @@
 		"approved": "Timesheet approved",
 		"rejected": "Timesheet rejected",
 		"error": "Timesheet action failed"
+	},
+	"export": {
+		"button": "Export",
+		"buttonCount": "Export ({count})",
+		"pdf": "Export PDF",
+		"excel": "Export Excel",
+		"successToast": "Timesheets exported",
+		"errorToast": "Failed to export timesheets",
+		"selectTimesheet": "Select timesheet",
+		"selectAll": "Select all timesheets"
 	}
 }

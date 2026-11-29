@@ -1,11 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import {
+	exportTimesheetsSchema,
 	listTimesheetsSchema,
 	reviewTimesheetSchema,
 	saveTimesheetDraftSchema,
 	submitTimesheetSchema,
 } from "#/features/timesheets/schemas";
 import {
+	getTimesheetsForExport,
 	listMyAssignedProjects,
 	listMyTimesheets,
 	listReviewQueueTimesheets,
@@ -48,4 +50,10 @@ export const reviewTimesheetFn = createServerFn({ method: "POST" })
 	.validator(reviewTimesheetSchema)
 	.handler(async ({ data }) => {
 		return reviewTimesheet(data);
+	});
+
+export const getTimesheetsForExportFn = createServerFn({ method: "POST" })
+	.validator(exportTimesheetsSchema)
+	.handler(async ({ data }) => {
+		return getTimesheetsForExport(data);
 	});
