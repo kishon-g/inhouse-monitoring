@@ -1,262 +1,141 @@
-Welcome to your new TanStack Start app!
+# Inhouse Monitoring
 
-# Getting Started
+Multi-organization workforce, project, and timesheet monitoring platform built with **TanStack Start**, **React 19**, **Drizzle ORM**, **Neon PostgreSQL**, and **Better Auth**.
 
-To run this application:
+---
+
+## Key Features
+
+- **Authentication & Security:** Email/password authentication via Better Auth, mandatory/configurable two-factor authentication (TOTP authenticator, email OTP, and backup codes), password recovery & reset, and forced password change on first login.
+- **Role-Based Access Control (RBAC):** Three-tier role hierarchy (`SUPER_ADMIN`, `ADMIN`, `USER`) with granular database-backed permissions (`role_permission`), route guards, and an Access Control management screen.
+- **Multi-Organization Management:** Organization management with a Super Admin dashboard organization switcher for cross-org visibility and filtering.
+- **Employee Directory & PII Encryption:** Full employee lifecycle management, custom employee roles, file attachments (Cloudflare R2 with local `.local-storage/` fallback), and envelope encryption for sensitive employee PII (`EMPLOYEE_ENCRYPTION_KEYS`).
+- **Project Management & Assignments:** Create and manage organization projects and assign employees to project teams (`project`, `project_member`).
+- **Timesheet Tracking:** Period-based timesheet and daily entry management (`timesheet`, `timesheet_entry`) with overlapping period support and date-picker selection.
+- **Role-Based Dashboard & Analytics:** Interactive charts and KPIs powered by Recharts tailored to the signed-in user's role and active organization.
+- **PDF & Excel Export Engine:** Generate formatted PDF (`@react-pdf/renderer`) and Excel (`exceljs`) exports for employees, timesheets, and audit/settings reports.
+- **Unified Soft Delete & 30-Day Trash:** Recoverable soft deletion across core entities with a Trash workspace, restore actions, and automated 30-day purge (`/api/cron/purge-trash` via Vercel Cron).
+- **Audit Logging:** Action and page-view audit trail (`audit_log`, `session_activity`) with filtering and pruning script (`scripts/prune-audit-logs.ts`).
+- **Internationalization (i18n):** Multi-language support for **English (`en`)**, **Tamil (`ta`)**, and **Sinhala (`si`)**.
+- **Error Monitoring & Support:** Client and server error reporting via Rollbar, plus an in-app support request dialog delivered via transactional email (Nodemailer + React Email).
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Framework** | [TanStack Start](https://tanstack.com/start), TanStack Router, TanStack Query, TanStack Table |
+| **UI & Styling** | React 19, Tailwind CSS v4, Radix UI / shadcn, Lucide Icons, Recharts |
+| **Database & ORM** | Neon PostgreSQL (`@neondatabase/serverless`), Drizzle ORM, Drizzle Kit |
+| **Authentication** | Better Auth (`better-auth`, `@better-auth/infra`) |
+| **Storage & Email** | Cloudflare R2 (`@aws-sdk/client-s3`) / local fallback, Nodemailer, React Email |
+| **Exports** | `@react-pdf/renderer`, `@ag-media/react-pdf-table`, `exceljs` |
+| **Observability** | Rollbar (`@rollbar/react`, `rollbar`) |
+| **Tooling & Testing** | Vite 8, TypeScript, Biome, Vitest, Nitro (Vercel) |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** (v22+ recommended)
+- **pnpm**
+- A **Neon PostgreSQL** database (or compatible PostgreSQL instance)
+
+### 1. Install Dependencies
 
 ```bash
 pnpm install
+```
+
+### 2. Configure Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in the required values:
+
+```bash
+cp .env.example .env.local
+```
+
+Key environment variables (see [`.env.example`](.env.example) for the full list):
+
+- **Database:** `DATABASE_URL`, `DATABASE_URL_POOLER`
+- **Authentication:** `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (e.g. `http://localhost:3000`), optional `BETTER_AUTH_API_KEY`
+- **Email (SMTP):** `EMAIL_PROVIDER`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `ADMINISTRATOR_EMAIL`
+- **Object Storage (optional locally):** `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` (falls back to `.local-storage/` when unset)
+- **Error Monitoring (optional):** `VITE_PUBLIC_ROLLBAR_TOKEN`, `VITE_ROLLBAR_ENVIRONMENT`, `ROLLBAR_SERVER_TOKEN`, `ROLLBAR_ENVIRONMENT`
+- **Employee PII Encryption:** `EMPLOYEE_ENCRYPTION_KEYS` (`<kid>:<base64-32-byte-key>`), `EMPLOYEE_ENCRYPTION_ACTIVE_KEY_ID` (e.g. `k1`)
+
+### 3. Push or Migrate Database Schema
+
+```bash
+pnpm db:migrate
+# or during local development:
+pnpm db:push
+```
+
+### 4. Run the Development Server
+
+```bash
 pnpm dev
 ```
 
-# Building For Production
+The application will be available at `http://localhost:3000`.
 
-To build this application for production:
+---
 
-```bash
-pnpm build
+## Available Scripts
+
+| Script | Description |
+|---|---|
+| `pnpm dev` | Start Vite development server on port `3000` |
+| `pnpm build` | Build the production bundle with Vite / Nitro |
+| `pnpm preview` | Preview the production build locally |
+| `pnpm check` | Run Biome lint and format checks |
+| `pnpm lint` | Run Biome linter |
+| `pnpm format` | Run Biome formatter |
+| `pnpm test` | Run unit and integration tests with Vitest |
+| `pnpm exec tsc --noEmit` | Run TypeScript typechecking |
+| `pnpm db:generate` | Generate Drizzle SQL migrations |
+| `pnpm db:migrate` | Apply Drizzle migrations |
+| `pnpm db:push` | Push Drizzle schema directly to the database |
+| `pnpm db:pull` | Introspect database schema |
+| `pnpm db:studio` | Open Drizzle Studio |
+
+---
+
+## Project Structure
+
+```text
+├── docs/                  # Architecture Decision Records (ADR-001 through ADR-019)
+├── drizzle/               # Generated Drizzle SQL migrations
+├── openspec/              # OpenSpec change proposals, specs, and design docs
+├── scripts/               # Maintenance scripts (audit log pruning, trash purge)
+├── src/
+│   ├── components/        # Layout, shared, and UI (Radix/shadcn) components
+│   ├── db/                # Drizzle schema and database connection
+│   ├── features/          # Feature modules (auth, dashboard, employees, organizations,
+│   │                      #   permissions, projects, settings, support, timesheets, trash)
+│   ├── hooks/             # Custom React hooks
+│   ├── i18n/              # Internationalization config and en/ta/si locale bundles
+│   ├── integrations/      # Better Auth, email, Rollbar, storage, and TanStack Query setup
+│   ├── lib/               # Shared utilities, env validation, PDF/Excel export engine
+│   ├── routes/            # TanStack Router file-based routes (_app, _auth, _settings, api)
+│   └── server/            # Server services, repositories, RBAC, crypto, audit, and email
+├── .env.example           # Environment variable template
+├── biome.json             # Biome linter & formatter configuration
+├── drizzle.config.ts      # Drizzle Kit configuration
+├── vercel.json            # Vercel framework & cron configuration
+└── vitest.config.ts       # Vitest test configuration
 ```
 
-## Styling
+---
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+## Development & Release Workflow
 
-### Removing Tailwind CSS
+This repository follows the branching, pre-commit, and release workflow defined in [`docs/ADR-018-branching-commit-and-release-workflow.md`](docs/ADR-018-branching-commit-and-release-workflow.md):
 
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
-
-## Linting & Formatting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
-
-```bash
-pnpm lint
-pnpm format
-pnpm check
-```
-
-
-## Deploy to Vercel
-
-1. Push this repo to GitHub, GitLab, or Bitbucket
-2. In Vercel, choose **Add New > Project** and import the repo
-3. Keep the detected TanStack Start framework settings
-4. Add production values from `.env.example` under **Settings > Environment Variables**
-5. Deploy
-
-Vercel runs the build script and deploys Nitro's output as Vercel Functions and
-static assets. The included `vercel.json` makes framework detection explicit.
-
-Variables prefixed with `VITE_` are included in the browser bundle. Keep secrets
-unprefixed so they remain server-only.
-
-
-## Shadcn
-
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
-
-```bash
-pnpm dlx shadcn@latest add button
-```
-
-
-## Setting up Better Auth
-
-1. Generate and set the `BETTER_AUTH_SECRET` environment variable in your `.env.local`:
-
-   ```bash
-   pnpm dlx @better-auth/cli secret
-   ```
-
-2. Visit the [Better Auth documentation](https://www.better-auth.com) to unlock the full potential of authentication in your app.
-
-### Adding a Database (Optional)
-
-Better Auth can work in stateless mode, but to persist user data, add a database:
-
-```typescript
-// src/lib/auth.ts
-import { betterAuth } from "better-auth";
-import { Pool } from "pg";
-
-export const auth = betterAuth({
-  database: new Pool({
-    connectionString: process.env.DATABASE_URL,
-  }),
-  // ... rest of config
-});
-```
-
-Then run migrations:
-
-```bash
-pnpm dlx @better-auth/cli migrate
-```
-
-
-## Setting up Neon
-
-When running the `dev` command, `vite-plugin-neon-new` will identify there is not a database setup. It will then create and seed a claimable database.
-
-It is the same process as [Neon Launchpad](https://neon.new).
-
-> [!IMPORTANT]  
-> Claimable databases expire in 72 hours.
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+- `main` and `develop` are protected; direct commits and pushes are blocked by `.githooks/` and GitHub branch protection.
+- Create feature/chore/fix branches from `develop`, run `pnpm check` and `pnpm exec tsc --noEmit` before committing, and open a Pull Request into `develop` (Squash & Merge).
+- Production releases are promoted from `develop` to `main` via `release/vX.X.X` branches.
